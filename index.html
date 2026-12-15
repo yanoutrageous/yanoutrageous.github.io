@@ -44,7 +44,7 @@
 <div class="eyebrow">SHIP JAM　 /　 实习项目</div>
 <h2>关卡工作台</h2>
 <p>八艘船，两艘可以直接开走。<br>从剩下的六艘里，找出决定胜负的那一步。</p>
-<div class="actions"><a class="primary" href="play/harbor.html" target="_blank" rel="noopener"><i></i>操作样例</a><a href="#harbor">看工具迭代 <span>↓</span></a></div>
+<div class="actions"><a class="primary" href="play/harbor.html" target="_blank" rel="noopener"><i></i>打开工作台</a><a href="#harbor">看工具迭代 <span>↓</span></a></div>
 </div>
 </div>
 </div>
@@ -90,9 +90,9 @@
 <p>做批量关卡时，船多的关卡有时反而容易。我把编辑、试玩、求解放进同一个 HTML 工作台。每改一次朝向，就能看见可行动的船和最短解怎么变。</p>
 <p>后来我给工作台加了残盘模式。清掉可以直接离场的船，再逐个检查剩下的选择。批量生成时，先搭出需要腾挪的残盘，再补开局，最后用不同操作策略复测。</p>
 <details><summary>求解器为什么还要模拟玩家？</summary><p>最短解能确认有路可走，却看不出玩家有多容易错过这条路。我把优先直出和随机有效操作放在一起比较。遇到两种走法结果差得远的棋盘，就回到残盘，逐步检查是哪次碰停堵住了后续航道。</p></details>
-<div class="try"><b>试一局</b>清除直出后，先点 C 船。撤销，再点 A 船。对比两次的最少步数。</div>
-<div class="links"><a href="play/harbor.html">打开工作台演示 <em>↗</em></a></div>
-<small>自制演示棋盘　 /　 6 × 6 · 八艘船</small>
+<div class="try"><b>第 1 关 · 错船</b>切到「试玩」，开启「默认进残盘」。点 3 号船，检查可解性。撤销后改点 1 号船，再检查一次。</div>
+<div class="links"><a href="play/harbor.html">打开关卡工作台 <em>↗</em></a></div>
+<small>5 个自制关卡　 /　 编辑 · 试玩 · 求解 · 难度分析</small>
 </div>
 <div class="visual"><a href="play/harbor.html" class="boardshot"><img src="art/harbor.png" alt="Ship Jam 工作台自制演示棋盘，点击开始操作" loading="lazy"><span>↗</span></a></div>
 </article>
