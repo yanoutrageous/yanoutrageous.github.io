@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奇门罗盘 - 同轴套娃预演版</title>
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --bronze-dark: #2a2216;
+            --bronze-light: #c19a6b;
+            --target-glow: #00ffcc;
+            --dead-color: #aa0000;
+            --good-color: #00aa00;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #d4c4a8;
+            font-family: "Microsoft YaHei", sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #ui-panel { text-align: center; z-index: 100; margin-bottom: 20px;}
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        button {
+            background-color: #1a1a1a;
+            color: var(--bronze-light);
+            border: 2px solid var(--bronze-dark);
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #33291d;
+            border-color: var(--bronze-light);
+            box-shadow: 0 0 10px rgba(193, 154, 107, 0.4);
+        }
+
+        button:active:not(:disabled) { transform: scale(0.95); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        #step-btn {
+            background-color: #003333;
+            color: var(--target-glow);
+            border-color: #008888;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.3);
+        }
+        #step-btn:hover:not(:disabled) { background-color: #005555; box-shadow: 0 0 20px var(--target-glow); }
+
+        #compass-container {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, #111 0%, #050505 70%);
+            border-radius: 50%;
+            border: 4px solid var(--bronze-dark);
+        }
+
+        /* 固定的12点钟瞄准线 */
+        #target-axis {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 44px;
+            height: 50%;
+            border-left: 2px dashed rgba(0, 255, 204, 0.3);
+            border-right: 2px dashed rgba(0, 255, 204, 0.3);
+            background: linear-gradient(to bottom, rgba(0, 255, 204, 0.1) 0%, transparent 100%);
+            transform: translateX(-50%);
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        /* 玩家视角的踏入瞄准框 */
+        #target-bracket {
+            position: absolute;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--target-glow);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 15px var(--target-glow) inset, 0 0 15px var(--target-glow);
+            z-index: 25;
+            transition: top 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border-radius: 50%;
+            border: 2px solid rgba(193, 154, 107, 0.15);
+            transform: translate(-50%, -50%) rotate(0deg);
+            /* 更沉重、真实的机械惯性阻尼 */
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); 
+        }
+
+        .ring.active-ring {
+            border-color: var(--bronze-light);
+            box-shadow: 0 0 25px rgba(193, 154, 107, 0.25) inset;
+        }
+        .ring.locked-ring { opacity: 0.35; }
+
+        #ring-0 { width: 480px; height: 480px; z-index: 1; }
+        #ring-1 { width: 320px; height: 320px; z-index: 2; }
+        #ring-2 { width: 160px; height: 160px; z-index: 3; }
+
+        #center-boss {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 60px;
+            height: 60px;
+            background-color: #111;
+            border: 2px solid var(--bronze-dark);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            font-weight: bold;
+        }
+
+        /* 节点基础样式 */
+        .node {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background-color: #1a1a1a;
+            border: 2px solid var(--bronze-dark);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s;
+        }
+
+        .node.dead-node { background-color: #330000; border-color: var(--dead-color); }
+        .node.good-node { background-color: #003300; border-color: var(--good-color); }
+
+        /* ======== 核心UI：未来可达节点的预测高亮 ======== */
+        .reachable-glow {
+            border-color: #ffcc00;
+            box-shadow: 0 0 15px rgba(255, 204, 0, 0.8);
+            background-color: #443300;
+        }
+
+        .dead-node.reachable-glow {
+            border-color: #ff3333;
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.9);
+            background-color: #550000;
+            animation: pulse-danger 1s infinite alternate;
+        }
+
+        .good-node.reachable-glow {
+            border-color: #00ff00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.9);
+            background-color: #005500;
+            animation: pulse-good 1s infinite alternate;
+        }
+
+        @keyframes pulse-danger { from { box-shadow: 0 0 10px #ff3333; } to { box-shadow: 0 0 25px #ff3333; transform: translate(-50%, -50%) scale(1.2); } }
+        @keyframes pulse-good { from { box-shadow: 0 0 10px #00ff00; } to { box-shadow: 0 0 25px #00ff00; transform: translate(-50%, -50%) scale(1.2); } }
+
+        #log { margin-top: 15px; color: #aaa; font-size: 15px;}
+        .hint { color: #ffcc00; font-weight: bold; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui-panel">
+        <h2>奇门罗盘 - 同轴预测系统</h2>
+        <p style="color: #888; font-size: 14px;">
+            同轴连动法则：<br>
+            拨动地盘(外)1次：全盘同步转 30°<br>
+            拨动人盘(中)1次：中内同步转 60°<br>
+            拨动天盘(内)1次：内盘独立转 90°
+        </p>
+
+        <div class="controls">
+            <button id="btn-ccw" onclick="rotateRing(-1)">❮ 逆时针拨动</button>
+            <button id="step-btn" onclick="stepIn()">▼ 踏入正前方阵位</button>
+            <button id="btn-cw" onclick="rotateRing(1)">顺时针拨动 ❯</button>
+        </div>
+        <div id="log">发光的节点代表：如果此时踏入下一圈，该节点<span class="hint">必定可以被对齐到达</span>！</div>
+    </div>
+
+    <div id="compass-container">
+        <div id="target-axis"></div>
+        <div id="target-bracket" style="top: 10%;"></div>
+
+        <div id="ring-0" class="ring active-ring"></div>
+        <div id="ring-1" class="ring"></div>
+        <div id="ring-2" class="ring"></div>
+        <div id="center-boss">阵眼</div>
+    </div>
+
+    <script>
+        const NUM_NODES = 12;
+        const ROTATION_DEG = 30; // 基础单位 30度 (1格)
+
+        // 核心齿轮步长：1格 / 2格 / 3格
+        const GEAR_STEPS = [1, 2, 3]; 
+        const BRACKET_POSITIONS = ["10%", "23%", "36%", "50%"];
+
+        let currentRingLevel = 0; 
+
+        // 【核心修复】：记录每一圈的“绝对物理步数”。彻底摒弃取余，杜绝抽搐回弹！
+        let absoluteSteps = [0, 0, 0]; 
+
+        // 安全的取模函数（支持负数）
+        function mod(n, m) {
+            return ((n % m) + m) % m;
+        }
+
+        function initCompass() {
+            for(let level = 0; level < 3; level++) {
+                const ringEl = document.getElementById(`ring-${level}`);
+                for (let i = 0; i < NUM_NODES; i++) {
+                    const node = document.createElement('div');
+                    node.className = 'node';
+                    node.id = `node-${level}-${i}`;
+
+                    const angleRad = (i * ROTATION_DEG - 90) * (Math.PI / 180);
+                    const x = 50 + 50 * Math.cos(angleRad);
+                    const y = 50 + 50 * Math.sin(angleRad);
+                    node.style.left = `${x}%`;
+                    node.style.top = `${y}%`;
+
+                    // 生成煞气(红)和法宝(绿)
+                    if (i !== 0) {
+                        let rand = Math.random();
+                        if (rand < 0.25) node.classList.add('dead-node');
+                        else if (rand > 0.85) node.classList.add('good-node');
+                    }
+                    ringEl.appendChild(node);
+                }
+            }
+            updateProjection(); // 初始化预测高亮
+        }
+
+        // 核心交互：拨动齿轮
+        function rotateRing(direction) {
+            let currentStepSize = GEAR_STEPS[currentRingLevel];
+            let delta = direction * currentStepSize;
+
+            // 【真正的同轴套娃】：当前圈和内部所有未锁死的圈，同步发生绝对位移！
+            for (let i = currentRingLevel; i < 3; i++) {
+                absoluteSteps[i] += delta;
+
+                const ringEl = document.getElementById(`ring-${i}`);
+                let deg = absoluteSteps[i] * ROTATION_DEG;
+                ringEl.style.transform = `translate(-50%, -50%) rotate(${deg}deg)`;
+            }
+
+            updateProjection(); // 每次转动，重新计算未来可达的节点
+            document.getElementById('log').innerHTML = `机关拨动。未来命运线已重组！`;
+        }
+
+        // ==========================================
+        // 🌟 神级 QoL 机制：未来可达节点的预测算法
+        // ==========================================
+        function updateProjection() {
+            // 先清除全盘的高亮
+            document.querySelectorAll('.reachable-glow').forEach(el => el.classList.remove('reachable-glow'));
+
+            // 如果已经到了最内圈，无需再预测
+            if (currentRingLevel >= 2) return;
+
+            let nextLayer = currentRingLevel + 1;
+            let nextStepSize = GEAR_STEPS[nextLayer];
+
+            for (let i = 0; i < NUM_NODES; i++) {
+                // 计算下一层的每个节点，目前的绝对物理位置索引
+                let currentAbsolutePos = mod(i + absoluteSteps[nextLayer], NUM_NODES);
+
+                // 数学铁律：如果该节点的当前位置，能够被它那层的步长整除，说明必定可达！
+                if (currentAbsolutePos % nextStepSize === 0) {
+                    document.getElementById(`node-${nextLayer}-${i}`).classList.add('reachable-glow');
+                }
+            }
+        }
+
+        // 核心交互：向内跨越
+        function stepIn() {
+            // 计算当前阵位（12点钟正上方）对应的是几号节点
+            let alignedNodeIndex = mod(-absoluteSteps[currentRingLevel], NUM_NODES);
+            let targetNode = document.getElementById(`node-${currentRingLevel}-${alignedNodeIndex}`);
+
+            let msg = `踏入圈层 ${currentRingLevel + 1}。`;
+            if (targetNode.classList.contains('dead-node')) {
+                msg += " <span style='color:#ff4444; font-weight:bold;'>遭遇凶煞！</span>";
+            } else if (targetNode.classList.contains('good-node')) {
+                msg += " <span style='color:#00ff00; font-weight:bold;'>获得极品法宝！</span>";
+            }
+
+            document.getElementById(`ring-${currentRingLevel}`).classList.remove('active-ring');
+            document.getElementById(`ring-${currentRingLevel}`).classList.add('locked-ring');
+
+            currentRingLevel++;
+            document.getElementById('target-bracket').style.top = BRACKET_POSITIONS[currentRingLevel];
+
+            if (currentRingLevel > 2) {
+                document.getElementById('log').innerHTML = msg + " <br><span style='color:#00ffcc'>破阵成功，直面阵眼！</span>";
+                document.getElementById('center-boss').style.borderColor = "#ff4444";
+                document.getElementById('center-boss').style.color = "#ff4444";
+                document.getElementById('center-boss').style.boxShadow = "0 0 30px #ff0000";
+
+                document.getElementById('btn-cw').disabled = true;
+                document.getElementById('btn-ccw').disabled = true;
+                document.getElementById('step-btn').disabled = true;
+                updateProjection(); 
+                return;
+            }
+
+            document.getElementById(`ring-${currentRingLevel}`).classList.add('active-ring');
+            updateProjection(); // 踏入后，预测下一层的可达节点
+            document.getElementById('log').innerHTML = msg + " 外盘锁死，内部齿轮比变更为 " + (GEAR_STEPS[currentRingLevel]*30) + "度！";
+        }
+
+        window.onload = initCompass;
+    </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ship Jam · 关卡工作台演示</title>
+<link rel="icon" href="../art/mark.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a151f;color:#fcf6e9;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1080px;width:92%;margin:0 auto;padding:clamp(15px,4vh,52px) 0}
+header,.tabs,.actions,.metrics{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;border-bottom:1px solid #fff2;padding-bottom:15px}
+a{color:inherit;text-decoration:none}
+header span,small{font:13px monospace;letter-spacing:1px;color:#95dace}
+section{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(325px,1fr);gap:5%;align-items:center;margin-top:4%}
+h1{font-size:clamp(23px,2.6vw,36px);margin:5px 0 15px}
+p{color:#c6d6dd;margin:12px 0}
+button{border:1px solid #aac6ce55;font:inherit;font-size:15px;background:#182934;color:inherit;padding:10px 15px;border-radius:7px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button:hover:enabled,button:focus-visible{border-color:#fff}
+button[aria-pressed=true],#hint{background:#94e2cf;color:#0c202b;font-weight:bold}
+.metrics{justify-content:space-between;padding:18px 0;border-block:1px solid #fff2;margin:20px 0;font-size:14px;color:#a5bec9}
+b{display:block;font:bold 29px monospace;color:white}
+.actions{flex-wrap:wrap;gap:7px}
+#board{width:100%;aspect-ratio:1;position:relative;isolation:isolate;background-color:#104963;background-image:radial-gradient(#58b7c444 1px,transparent 1px),linear-gradient(128deg,#0b394e,#1a6675);background-size:calc(100% / 12) calc(100% / 12),100% 100%;border-radius:10px;box-shadow:0 0 0 7px #07101b,0 0 0 8px #497485,inset 0 0 65px #031f35a8;overflow:hidden}
+#board:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#caeeff35 1px,transparent 1px),linear-gradient(#caeeff35 1px,transparent 1px);background-size:calc(100% / 6) calc(100% / 6);z-index:-1}
+.boat{--paint:#ffd082;display:grid;place-items:center;position:absolute;background:none;border:0;padding:0;width:33.3333%;height:16.6667%;border-radius:18px;transition:left .22s,top .22s,transform .3s}
+.boat svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 0 #03192788)}
+.boat span{transform:rotate(var(--r));position:absolute;left:26%;font:900 clamp(12px,1.45vw,19px) monospace;color:#082738}
+.boat:hover svg,.boat.on svg{filter:drop-shadow(0 0 6px white) brightness(1.15)}
+.boat.on{outline:2px solid white}
+#status{font-size:15px;padding:12px 14px;background:#ffffff0b;border-left:3px solid #ffcb76;min-height:72px;color:#ffdc98;margin:18px 0 0}
+#rule{min-height:52px}
+@media(max-width:810px){main{width:min(89%,490px)}section{display:flex;flex-direction:column;gap:24px;margin-top:27px}aside{width:100%}button{padding:9px 12px;font-size:14px}.metrics{margin:13px 0;padding:10px 0}h1{margin:0 0 10px}header span{font-size:11px}#rule{min-height:0;font-size:14px}#status{margin:12px 0}b{font-size:23px}}
+</style>
+<main>
+<header><a href="../index.html#harbor">← 返回作品集</a><span>SHIP JAM　/　演示样例</span></header>
+<section>
+<div id="board" aria-label="六乘六船坞"></div>
+<aside>
+<small>06 × 06　/　自制棋盘</small>
+<h1>关卡工作台</h1>
+<div class="tabs"><button id="test" aria-pressed="true">试玩</button><button id="edit" aria-pressed="false">编辑朝向</button><button id="undo">撤销</button><button id="reset">重置</button></div>
+<p id="rule"></p>
+<div class="metrics"><div>剩余船只<b></b></div><div>可直出<b></b></div><div>有效操作<b></b></div><div>最少步数<b></b></div></div>
+<div class="actions"><button id="clear">清除直出</button><button id="hint">提示一步</button><button id="solve">查看解法</button></div>
+<p id="status" role="status"></p>
+</aside>
+</section>
+</main>
+<script>
+const $=s=>document.getElementById(s);
+// 演示棋盘从零编排，船尾坐标与航向构成状态。
+const start=[[0,5,3],[0,2,0],[5,4,2],[0,1,0],[4,2,1],[2,2,1],[1,3,2],[3,5,2]];
+const directions=[[1,0],[0,1],[-1,0],[0,-1]], labels='ABCDEFGH';
+let state=start,editing=false;
+const historyStack=[],memo=new Map();
+function moves(s){
+ const filled=new Set(), options=[];
+ for(const ship of s)if(ship){
+  const [x,y,d]=ship,[a,b]=directions[d];
+  filled.add(x+6*y);filled.add(x+a+6*(y+b));
+ }
+ s.forEach((ship,i)=>{
+  if(!ship)return;
+  const [x,y,d]=ship,[a,b]=directions[d];
+  let step=0,exit=false;
+  for(;;){
+   const u=x+(step+2)*a,v=y+(step+2)*b;
+   if(u<0||u>5||v<0||v>5){exit=true;break}
+   if(filled.has(u+6*v))break;
+   step++;
+  }
+  if(!step&&!exit)return;
+  const next=s.slice();
+  next[i]=exit?null:[x+step*a,y+step*b,d];
+  options.push({next,i,exit});
+ });
+ return options;
+}
+function plan(s){
+ if(!s.some(Boolean))return [];
+ const k=JSON.stringify(s);
+ if(memo.has(k))return memo.get(k);
+ let best=null;
+ for(const m of moves(s)){
+  const rest=plan(m.next);
+  if(rest&&(!best||rest.length+1<best.length))best=[m.i,...rest];
+ }
+ memo.set(k,best);
+ return best;
+}
+function commit(s,msg){
+ historyStack.push(state);state=s;render(msg);
+}
+function choose(i){
+ if(editing){
+  const [x,y,d]=state[i],[a,b]=directions[d];
+  const next=state.slice();next[i]=[x+a,y+b,(d+2)%4];
+  commit(next,labels[i]+' 已调头。');return;
+ }
+ const m=moves(state).find(x=>x.i===i);
+ if(m)commit(m.next,labels[i]+(m.exit?' 已离场。':' 已前进至障碍前。'));
+ else $('status').textContent=labels[i]+' 前方紧挨着另一艘船，先让出航道。';
+}
+const colors=['#ffd178','#82d9c7','#fe896c','#a0c6ff','#e9abde','#ffca73','#82d9c7','#a0c6ff'];
+function render(msg=''){
+ const opts=moves(state),path=plan(state),count=state.filter(Boolean).length,free=opts.filter(x=>x.exit).length;
+ document.querySelectorAll('b').forEach((b,i)=>b.textContent=[count,free,opts.length,path?path.length:'无解'][i]);
+ $('undo').disabled=!historyStack.length;
+ $('clear').disabled=editing||!free;
+ $('hint').disabled=$('solve').disabled=editing||!path?.length;
+ $('test').setAttribute('aria-pressed',!editing);$('edit').setAttribute('aria-pressed',editing);
+ $('rule').textContent=editing?'点击任意船只，将航向反转。下方会重新计算解法。切回试玩即可验证。':'点击船只沿箭头前进。遇船停下，前方畅通就能离场。让所有船驶离棋盘。';
+ $('status').textContent=msg+(!count?'全部离场！点重置再试一次。':!path?'当前局面无解。可以撤销，或编辑朝向。':editing?'当前局面可解。':!free?'进入残盘。先让哪艘船挪一步？':'可以先点「清除直出」，只看需要腾挪的部分。');
+ state.forEach((v,i)=>{
+  let el=$('boat'+i);
+  if(!v){el?.remove();return}
+  if(!el){
+   el=document.createElement('button');el.id='boat'+i;el.onclick=()=>choose(i);
+   el.innerHTML='<svg viewBox="0 0 160 80" aria-hidden="true"><path fill="#092f42" stroke="#0b3447" stroke-width="6" d="M14 13H108Q130 13 152 40Q130 67 108 67H14Q6 40 14 13Z"/><path fill="var(--paint)" stroke="#fff9" stroke-width="3" d="M14 10H106Q130 10 152 37Q130 64 106 64H14Q6 37 14 10Z"/><path d="M25 15V59M72 15V59" stroke="#0b3145" opacity=".28" stroke-width="3"/><rect x="30" y="19" width="37" height="37" rx="6" fill="#fff8"/><path d="M91 37h36m-14-14 14 14-14 14" fill="none" stroke="#14394a" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/></svg><span>'+labels[i]+'</span>';
+   $('board').append(el);
+  }
+  const [x,y,d]=v,[a,b]=directions[d];
+  el.className='boat';el.style.cssText='--paint:'+colors[i]+';--r:'+(-90*d)+'deg;left:'+((x+a/2-.5)*100/6)+'%;top:'+((y+b/2)*100/6)+'%;transform:rotate('+(90*d)+'deg)';
+  el.setAttribute('aria-label',labels[i]+' 船，向'+'右下左上'[d]);
+ });
+}
+$('test').onclick=()=>{editing=false;render()};
+$('edit').onclick=()=>{editing=true;render()};
+$('reset').onclick=()=>{editing=false;historyStack.length=0;state=start;render()};
+$('undo').onclick=()=>{state=historyStack.pop();render()};
+$('hint').onclick=()=>{render();const i=plan(state)[0];$('boat'+i).classList.add('on');$('status').textContent='试试 '+labels[i]+' 船，沿这个分支仍可按最短路线清盘。'};
+$('solve').onclick=()=>{$('status').textContent='最短解　'+plan(state).map(i=>labels[i]).join(' → ')};
+$('clear').onclick=()=>{
+ let s=state,m;
+ while((m=moves(s).find(x=>x.exit)))s=m.next;
+ commit(s,'已清除 '+(state.filter(Boolean).length-s.filter(Boolean).length)+' 艘直出船。');
+};
+render();
+</script>
+</html>

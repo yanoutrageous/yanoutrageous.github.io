@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《奇门罗盘》- V1.7.4</title>
+    <style>
+        /* ================= 全局视觉防线与刚体 UI ================= */
+        :root { --bg-dark:#0a0a0c; --bronze:#b38b4d; --bronze-dark:#634b26; --bronze-light:#e6c891; --text-main:#d4cbb3; --death-gate:#8b1d1d; --ele-jin:#e6c229; --ele-mu:#4caf50; --ele-shui:#2196f3; --ele-huo:#f44336; --ele-tu:#8d6e63; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #000; color: var(--text-main); font-family: "Microsoft YaHei", serif; user-select: none; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        #app { width: 1280px; height: 720px; position: relative; background: radial-gradient(circle at center, #1a1a1c 0%, var(--bg-dark) 100%); border: 2px solid var(--bronze-dark); box-shadow: 0 0 50px rgba(179,139,77,0.15); overflow: hidden; display: flex; flex-direction: column; }
+        .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; background: inherit; z-index: 10; }
+        .screen.active { display: flex; animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        h1, h2, h3 { color: var(--bronze-light); text-shadow: 0 0 15px rgba(179,139,77,0.5); font-weight: normal; margin-top: 10px; }
+        .btn { background: #111; border: 1px solid var(--bronze); color: var(--text-main); padding: 10px 20px; font-size: 16px; cursor: pointer; transition: 0.2s; border-radius: 4px; font-family: inherit; }
+        .btn:hover:not(:disabled) { background: var(--bronze-dark); color: #fff; box-shadow: 0 0 15px rgba(179,139,77,0.6); transform: translateY(-2px); }
+        .btn:disabled { border-color: #444; color: #555; cursor: not-allowed; filter: grayscale(100%); transform: none; box-shadow: none;}
+        .ult-glow { animation: ultPulse 1.5s infinite alternate; border-color: #ffcc00 !important; color: #ffcc00 !important; text-shadow: 0 0 5px rgba(255,204,0,0.5); }
+        @keyframes ultPulse { from { box-shadow: 0 0 5px rgba(255,204,0,0.4); } to { box-shadow: 0 0 20px rgba(255,204,0,1); } }
+
+        #tooltip { position: fixed; display: none; background: rgba(15,15,18,0.98); border: 1px solid var(--bronze); box-shadow: 0 5px 20px rgba(0,0,0,0.9); padding: 12px; border-radius: 6px; z-index: 999999; max-width: 320px; pointer-events: none; color: #ccc; font-size: 13px; line-height: 1.5; }
+        .tt-title { font-size: 16px; font-weight: bold; margin-bottom: 6px; border-bottom: 1px dashed #444; padding-bottom: 4px; display:flex; justify-content:space-between;}
+        .tt-stat { display: flex; justify-content: space-between; margin-bottom: 2px; color: #aaa; }
+        .buff-bar { display: flex; gap: 4px; margin-top: 6px; min-height: 18px; flex-wrap: wrap; justify-content: center; width: 100%;}
+        .buff-icon { font-size: 11px; background: rgba(0,0,0,0.8); border: 1px solid #555; padding: 2px 4px; border-radius: 3px; color: #fff;}
+        .modal-overlay { position: absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index: 90000; display:none; justify-content:center; align-items:center; backdrop-filter: blur(5px); }
+        .modal-box { background: rgba(20,20,24,0.98); border: 2px solid var(--bronze); border-radius: 8px; padding: 30px; min-width: 450px; text-align: center; box-shadow: 0 0 40px rgba(179,139,77,0.3); }
+        #btn-global-pause { position: absolute; top: 15px; left: 15px; z-index: 50; padding: 8px 15px; background: rgba(0,0,0,0.8); border: 1px solid #555; border-radius: 4px; color: #aaa; cursor: pointer; display: none; }
+
+        .upg-btn { background: #222; border: 1px solid #444; border-radius: 6px; cursor: pointer; flex:1; text-align:center; padding: 15px 5px; transition: 0.2s;}
+        .upg-btn:hover { background: rgba(179,139,77,0.2); border-color: var(--bronze); transform: translateY(-3px); }
+        .codex-item { padding: 12px; border: 1px solid #333; margin-bottom: 8px; cursor: pointer; background: rgba(0,0,0,0.5); border-radius: 4px; transition: 0.2s; font-size: 15px; display:flex; align-items:center; gap:10px;}
+        .codex-item:hover, .codex-item.active { border-color: var(--bronze); background: rgba(179,139,77,0.2); }
+        .map-track { display: flex; align-items: center; margin: 40px 0; justify-content: flex-start; overflow-x: auto; padding: 20px 40px; width: 100%; box-sizing: border-box;}
+        .map-node { min-width: 55px; height: 55px; border-radius: 50%; border: 3px solid #555; background: #1a1a1c; display: flex; justify-content: center; align-items: center; font-size: 22px; position: relative; z-index: 2; transition: 0.3s;}
+        .map-line { min-width: 30px; height: 4px; background: #555; z-index: 1; margin: 0 -2px; flex-shrink: 0;}
+        .map-node.cleared { filter: grayscale(100%); opacity: 0.4; }
+        .map-node.active { border-color: var(--bronze); box-shadow: 0 0 25px var(--bronze); background: var(--bronze-dark); transform: scale(1.3); }
+
+        .camp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
+        .camp-hero-card { display: flex; flex-direction: column; align-items: center; background: rgba(20,20,25,0.9); border: 1px solid #555; border-radius: 6px; padding: 6px; position: relative; transition: 0.2s; cursor: pointer; min-height: 180px; justify-content: space-between;}
+        .camp-hero-card:hover { border-color: var(--bronze); box-shadow: 0 0 15px rgba(179,139,77,0.3); }
+        .camp-hero-card.tombstone { filter: grayscale(100%) opacity(0.6); }
+        .camp-hero-card.blackhole { filter: sepia(1) hue-rotate(240deg) saturate(300%) brightness(0.6); border-color:#90f !important; box-shadow: inset 0 0 20px #90f !important; }
+        .camp-hero-card.empty-slot { border-style: dashed; background: rgba(10,10,10,0.4); justify-content: center; box-shadow: none !important;}
+        .camp-hero-card.selected-swap { border-color: var(--ele-shui); box-shadow: 0 0 15px var(--ele-shui); }
+
+        .act-pips { display: flex; gap: 4px; justify-content: center; margin-top: 4px; }
+        .act-pip { width: 8px; height: 8px; background: #333; border: 1px solid #000; transform: rotate(45deg); transition: 0.3s; }
+        .act-pip.filled { background: var(--ele-jin); box-shadow: 0 0 5px var(--ele-jin); border-color: #fff; }
+
+        #hud { height: 60px; background: rgba(0,0,0,0.9); border-bottom: 2px solid var(--bronze-dark); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; z-index: 20; }
+        .ap-slot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--bronze); background: #222; transition: 0.3s; }
+        .ap-slot.filled { background: var(--bronze); box-shadow: 0 0 10px var(--bronze); }
+        #enemy-area { width: 55%; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 15px; z-index: 10; padding-right: 50px;}
+        #control-panel { height: 240px; border-top: 2px solid var(--bronze-dark); background: rgba(10, 10, 12, 0.95); display: flex; z-index: 20; }
+        #log-box { width: 320px; border-right: 1px solid #333; padding: 12px; overflow-y: auto; font-size: 12px; color: #888; line-height: 1.5; font-family: monospace;}
+        .mark { width: 12px; height: 12px; border: 1px solid #777; background: #111; transform: rotate(45deg); transition: 0.3s; }
+
+        #battlefield { flex: 1; display: flex; position: relative; padding: 20px; overflow: hidden; }
+        #bg-compass { position: absolute; top: 50%; left: 25%; transform: translate(-50%,-50%); width: 600px; height: 600px; opacity: 0.15; pointer-events: none; animation: spin 80s linear infinite; }
+        @keyframes spin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+        #intent-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; transition: opacity 0.2s;}
+
+        #compass-area { width: 45%; position: relative; display: flex; justify-content: center; align-items: center; }
+        .slot-anchor { position: absolute; width: 1px; height: 1px; transform: translate(-50%, -50%); z-index: 1; }
+
+        .hero-slot { position: absolute; width: 130px; min-height: 200px; background: rgba(20,20,25,0.95); border: 1px solid #444; display: flex; flex-direction: column; align-items: center; padding: 8px; cursor: pointer; transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); transform: translate(-50%, -50%); z-index: 10; border-radius: 6px; box-shadow: inset 0 0 15px rgba(0,0,0,0.8); }
+        .hero-slot.selected { border-color: var(--ele-jin); box-shadow: 0 0 25px rgba(230,194,41,0.5); z-index: 20; }
+        .hero-slot.preview-ghost { opacity: 0.4; filter: sepia(0.5) hue-rotate(180deg); border-style: dashed; pointer-events: none; z-index: 25; }
+        .hero-slot.stance-silent { filter: grayscale(80%) brightness(0.6); border-style: dotted; }
+        .hero-slot.blackhole { border-color: #90f; background: #050011; box-shadow: inset 0 0 30px #90f; }
+
+        .pos-0 { left: 85%; top: 50%; transform: translate(-50%, -50%) scale(1.15); z-index: 15; border-color: var(--death-gate); box-shadow: inset 0 0 30px rgba(139,29,29,0.4); }
+        .pos-1 { left: 58%; top: 85%; transform: translate(-50%, -50%) scale(0.85); z-index: 12; }
+        .pos-2 { left: 25%; top: 68%; transform: translate(-50%, -50%) scale(0.75); z-index: 11; }
+        .pos-3 { left: 25%; top: 32%; transform: translate(-50%, -50%) scale(0.75); z-index: 11; }
+        .pos-4 { left: 58%; top: 15%; transform: translate(-50%, -50%) scale(0.85); z-index: 12; }
+
+        .enemy-slot { width: 300px; background: rgba(20, 15, 15, 0.9); border: 1px solid #555; padding: 10px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-radius: 6px; transition: 0.3s; }
+        .enemy-slot.targetable { animation: targetGlow 1.5s infinite; border-color: var(--ele-jin); }
+
+        .hp-bar-bg { width: 100%; height: 6px; background: #222; margin: 4px 0; border-radius: 3px; border: 1px solid #000; overflow: hidden; }
+        .hp-bar-fill { height: 100%; background: #4caf50; transition: width 0.3s; }
+
+        .art-container { width: 80px; height: 80px; display: flex; justify-content: center; align-items: center; animation: breathe 3s infinite alternate ease-in-out; pointer-events: none;}
+        @keyframes breathe { 0% { transform: translateY(0); } 100% { transform: translateY(-5px); } }
+        .float-text { position: absolute; font-size: 24px; font-weight: bold; pointer-events: none; z-index: 999999; text-shadow: 2px 2px 0 #000; animation: floatUp 1.2s forwards cubic-bezier(0.2, 0.8, 0.2, 1); }
+        @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1.2); } 100% { opacity: 0; transform: translateY(-60px) scale(1); } }
+        @keyframes targetGlow { 0%, 100% { box-shadow: 0 0 5px var(--ele-jin); } 50% { box-shadow: 0 0 20px var(--ele-jin); } }
+        .shake { animation: shake 0.4s both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-3px, 0, 0); } 20%, 80% { transform: translate3d(5px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-8px, 0, 0); } }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="tooltip"></div>
+
+<div id="modal-pause" class="modal-overlay">
+    <div class="modal-box">
+        <h2 style="margin-top:0; color:var(--bronze-light); font-size:32px;">推演停滞 (V1.7 硬件熔断防线)</h2>
+        <div style="font-size:13px; color:#aaa; background:rgba(0,0,0,0.5); border:1px dashed #444; padding:15px; border-radius:6px; margin-bottom:20px; text-align:left; line-height: 1.6;">
+            <strong style="color:var(--ele-jin)">【大凶天罚与空间法则管线接入】：</strong><br>
+            ⚠️ <strong style="color:#f44">同色叠满4层爆发大凶走火入魔：对敌造成极高真伤，但施法者自身立即遭受无视一切的 150% 倒扣天道反噬！</strong><br>
+            ⚠️ <strong style="color:#a0f">当纸人遭受绝对天罚被强行抹杀时，将坍缩为【深渊黑洞】。若敌人胆敢跨位面攻击黑洞，必引发空间折射溅射惩罚！</strong><br>
+            💡 <strong style="color:#fff">【全息战前演算与接管】：悬停技能可预览零脑力结算面板；对战反伤怪时，请在预演期【鼠标右键卡牌】挂起静默状态防自杀！</strong>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:15px;">
+            <button class="btn" onclick="PauseSys.resume()">▶ 继续推演</button>
+            <button class="btn" style="border-color:var(--ele-jin); color:var(--ele-jin);" onclick="PauseSys.retryNode()">🔄 重演本阵 (时间回溯消除死锁退回战前)</button>
+            <button class="btn" style="border-color:var(--death-gate); color:#ff6b6b;" onclick="PauseSys.quitToMenu()">🚪 退至主页 (保留进度，但阴德锁定防逃课)</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-upgrade" class="modal-overlay">
+    <div class="modal-box" style="width: 550px;">
+        <h2 style="margin-top:0; color:var(--ele-jin); font-size:32px;">命格点化 · 境界突破</h2>
+        <div style="color:#ddd; margin-bottom: 25px; font-size: 15px;">纸人【<span id="upg-hero-name" style="font-weight:bold;color:#fff;"></span>】已满碎，即将拔升至 <span style="color:var(--ele-jin);font-weight:bold;">Lv.<span id="upg-lv"></span></span>。<br>请决定流派专属的专精方向：</div>
+        <div style="display: flex; gap: 15px; justify-content: center;">
+            <div class="upg-btn" onclick="CampSys.applyUpgrade('hp')"><div style="font-size: 30px; margin-bottom:10px;">❤️</div><div style="color:#fff; font-size:16px; font-weight:bold;">培元</div><div style="font-size: 12px; color:var(--ele-shui); margin-top:5px;">永久生命 +30</div></div>
+            <div class="upg-btn" onclick="CampSys.applyUpgrade('atk')"><div style="font-size: 30px; margin-bottom:10px;">🗡️</div><div style="color:#fff; font-size:16px; font-weight:bold;">伐道</div><div style="font-size: 12px; color:#f44; margin-top:5px;">永久攻击 +10</div></div>
+            <div class="upg-btn" onclick="CampSys.applyUpgrade('def')"><div style="font-size: 30px; margin-bottom:10px;">🛡️</div><div style="color:#fff; font-size:16px; font-weight:bold;">铁衣</div><div style="font-size: 12px; color:#4caf50; margin-top:5px;">永久防御 +5</div></div>
+        </div>
+    </div>
+</div>
+
+<div id="app">
+    <button id="btn-global-pause" onclick="PauseSys.show()">⏸ 系统菜单</button>
+
+    <div id="view-menu" class="screen active" style="justify-content:center; align-items:center;">
+        <div style="font-size:80px; font-weight:bold; color:var(--bronze-light); letter-spacing:20px; margin-bottom:10px; text-shadow:0 0 30px var(--bronze-dark);">奇门罗盘</div>
+        <div style="color:#aaa; font-size:18px; letter-spacing:5px; margin-bottom:50px;">空间回合战斗 · V1.7.4</div>
+        <div style="display:flex; flex-direction:column; gap:20px; width:330px;">
+            <button class="btn" id="btn-menu-continue" style="border-color:var(--ele-shui); color:var(--ele-shui); font-size:22px; padding:15px; display:none;" onclick="RunSys.continueRun()">▶ 继续未尽的推演</button>
+            <button class="btn" id="btn-menu-start" style="border-color:var(--death-gate); color:#ff6b6b; font-size:22px; padding:15px;" onclick="RunSys.start()">🟢 三才开局 (新轮回)</button>
+            <button class="btn" id="btn-menu-abandon" style="border-color:#444; color:#888; font-size:14px; display:none;" onclick="RunSys.abandonRun()">❌ 放弃本局 (结算重开)</button>
+            <button class="btn" id="btn-menu-meta" style="font-size:18px; padding:12px;" onclick="MetaSys.render(); UI.switchScreen('view-meta');">⛩️ 城隍大殿 (阴德消费)</button>
+            <button class="btn" style="font-size:18px; padding:12px;" onclick="CodexSys.open();">📜 森罗万象 (大图鉴)</button>
+        </div>
+    </div>
+
+    <div id="view-codex" class="screen">
+        <div style="padding:20px 40px; border-bottom:1px solid #333; display:flex; justify-content:space-between; align-items:center;">
+            <h1 style="margin:0; font-size:32px; color:var(--ele-shui);">森罗万象大图鉴</h1>
+            <div>
+                <button class="btn" onclick="CodexSys.switchTab('hero')">纸人谱(24)</button>
+                <button class="btn" onclick="CodexSys.switchTab('enemy')">百鬼录(25)</button>
+                <button class="btn" style="border-color:var(--death-gate); color:#f44; margin-left:20px;" onclick="UI.switchScreen('view-menu')">返回主页</button>
+            </div>
+        </div>
+        <div style="display:flex; flex:1; overflow:hidden;">
+            <div id="codex-list" style="width:280px; padding:20px; border-right:1px solid #333; overflow-y:auto;"></div>
+            <div id="codex-detail" style="flex:1; padding:40px; overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <div id="view-meta" class="screen" style="justify-content:center; align-items:center;">
+        <h1 style="font-size: 50px; margin-top:0;">城隍大殿 - 逆天改命</h1>
+        <div style="font-size: 24px; color: var(--ele-shui); margin-bottom: 20px;">持有阴德 (魂): <span id="ui-yinde" style="color:#fff; font-weight:bold;">0</span></div>
+        <div id="meta-lock-warn" style="color:var(--death-gate); font-size:14px; margin-bottom:15px; display:none; border:1px dashed #f44; padding:10px; background:rgba(255,0,0,0.1);">⚠️ 当前推演轮回尚未结束。为防乱数溢出，法则强化已锁定。</div>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 900px;" id="ui-meta-grid"></div>
+        <button class="btn" style="margin-top:40px; font-size:20px; padding:10px 40px;" onclick="UI.switchScreen('view-menu')">返回主页</button>
+    </div>
+
+    <div id="view-map" class="screen" style="padding:60px 0; align-items:center; justify-content:center;">
+        <h1 style="font-size: 50px; margin:0;">阴司十五日历法推演</h1>
+        <div style="color:var(--ele-jin); font-size:24px; margin-top:10px;">盘缠冥钞: <span id="ui-map-money" style="font-weight:bold; color:#fff;">0</span></div>
+        <div class="map-track" id="ui-map-track"></div>
+        <button class="btn" onclick="RunSys.enterNode()" style="border-color:var(--death-gate); color:#ff6b6b; font-size:24px; padding:15px 60px; margin-top:20px;">踏入险境</button>
+    </div>
+
+    <div id="view-camp" class="screen" style="padding:15px 30px; flex-direction: column; overflow: hidden;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid var(--bronze-dark); padding-bottom:8px; margin-left: 80px; flex-shrink: 0;">
+            <div>
+                <h1 style="margin:0; text-align:left; font-size:32px;">荒坟义庄</h1>
+                <div style="color:#aaa; font-size:13px; margin-top:5px;">💡 提示：第一日首战前，请妥善排兵布阵！右侧黑市可购置 0AP 兜底道具(不占回合)。</div>
+            </div>
+            <div style="font-size:24px; color:var(--ele-jin); font-weight:bold;">冥钞: <span id="ui-camp-money" style="color:#fff;">0</span></div>
+        </div>
+        <div style="display:flex; gap:15px; margin-top:10px; flex:1; min-height: 0;">
+            <div style="flex:2; background:rgba(0,0,0,0.5); border:1px solid #444; border-radius:8px; padding:15px; display:flex; flex-direction:column; overflow-y:auto;">
+                <h2 style="color:var(--bronze-light); text-align:left; margin:0 0 10px 0; font-size:16px;">▶ 出战命盘大阵 (5 席)</h2><div class="camp-grid" id="ui-camp-active"></div>
+                <h2 style="color:#888; text-align:left; margin:10px 0; font-size:16px;">⏸ 替补备战席位 (5 席)</h2><div class="camp-grid" id="ui-camp-bench"></div>
+            </div>
+            <div style="flex:1; background:rgba(0,0,0,0.5); border:1px solid #444; border-radius:8px; padding:15px; display:flex; flex-direction:column; overflow-y:auto;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;"><h2 style="color:var(--ele-jin); margin:0; font-size:16px;">招魂表盘</h2><button class="btn" style="padding:4px 10px; font-size:12px;" onclick="CampSys.refreshDraft()">刷新 (20钞)</button></div>
+                <div id="ui-camp-draft-list" style="flex:1; overflow-y:auto;"></div>
+            </div>
+            <div style="flex:1; background:rgba(0,0,0,0.5); border:1px solid #444; border-radius:8px; padding:15px; display:flex; flex-direction:column; overflow-y:auto;">
+                <h2 style="color:var(--bronze-light); text-align:left; margin:0 0 10px 0; font-size:16px;">黑市行囊 (0AP战术)</h2>
+                <div id="ui-camp-shop-list" style="flex:1; overflow-y:auto;"></div>
+                <div style="border-top:1px dashed #555; margin-top:10px; padding-top:10px; flex-shrink: 0;"><div style="color:#aaa; font-size:12px; margin-bottom:5px;">🎒 当前行囊：</div><div id="ui-camp-inventory" style="font-size:13px; color:var(--ele-shui);">空</div></div>
+            </div>
+        </div>
+        <div style="text-align:right; margin-top:10px; padding-bottom: 10px; flex-shrink: 0;"><button class="btn" style="padding:10px 40px; font-size:18px; border-color:var(--death-gate); color:#ff6b6b; font-weight:bold;" onclick="CampSys.leave()">拔营出发 (保存并前进) ➔</button></div>
+    </div>
+
+    <div id="view-reward" class="screen" style="justify-content:center; align-items:center; background:rgba(0,0,0,0.95); z-index:30;">
+        <h1 style="font-size: 60px; margin-bottom: 20px;">破除邪祟</h1>
+        <div style="font-size: 26px; color: var(--ele-jin); margin-bottom: 40px;">缴获冥钞：<span id="reward-gold" style="font-weight:bold; color:#fff;">+0</span></div>
+        <button class="btn" id="btn-reward-next" style="font-size:20px; padding:12px 30px;" onclick="RunSys.finishReward()">收下战利品前往义庄</button>
+    </div>
+
+    <div id="view-battle" class="screen">
+        <div id="hud">
+            <div style="display:flex; align-items:center; gap:20px; padding-left: 120px;">
+                <span id="ui-battle-title" style="font-size:22px; color:var(--bronze); font-weight:bold;">战斗</span>
+                <span style="color:#888;">第 <span id="ui-turn" style="color:#fff;">1</span> 回合 [<span id="ui-phase" style="color:var(--bronze-light);"></span>]</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:15px;">
+                <span style="color:var(--bronze); font-weight:bold;">香火(AP):</span><div style="display:flex; gap:4px; align-items:center;" id="ui-ap"></div>
+                <span style="color:#888; margin-left:15px;">香灰: <span id="ui-ash" style="color:#fff;">0</span>/2</span>
+            </div>
+        </div>
+        <div id="battlefield">
+            <svg id="bg-compass" viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="none" stroke="var(--bronze-dark)" stroke-width="2" stroke-dasharray="10 5"/><circle cx="100" cy="100" r="70" fill="none" stroke="var(--bronze)" stroke-width="1"/><path d="M100 5 L100 195 M5 100 L195 100 M33 33 L167 167 M33 167 L167 33" stroke="#444" stroke-width="1"/><circle cx="100" cy="100" r="20" fill="none" stroke="var(--death-gate)" stroke-width="2"/></svg>
+            <svg id="intent-svg"></svg>
+            <div id="compass-area">
+                <div class="slot-anchor pos-0" id="anchor-0"></div><div class="slot-anchor pos-1" id="anchor-1"></div>
+                <div class="slot-anchor pos-2" id="anchor-2"></div><div class="slot-anchor pos-3" id="anchor-3"></div><div class="slot-anchor pos-4" id="anchor-4"></div>
+                <div id="hero-container" style="position: absolute; width: 100%; height: 100%;"></div>
+            </div>
+            <div id="enemy-area"></div>
+        </div>
+        <div id="control-panel">
+            <div id="log-box"></div>
+            <div style="flex:1; padding:12px 20px; display:flex; flex-direction:column;">
+                <div id="ui-combat-items" style="display:flex; gap:10px; margin-bottom:8px; padding-bottom:8px; border-bottom:1px dashed #333; min-height:40px; align-items:center;"></div>
+                <div style="display:flex; gap:15px; flex:1;" id="ui-skills"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #333; padding-top:10px; margin-top:auto;">
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <span style="color:#aaa; font-size:13px; margin-right:5px;">💡 大招0耗火需3点灵韵；右击卡牌可强制【静默挂起被动】；悬停招式看全息预测。</span>
+                        <button class="btn" id="btn-rot-cw" onmouseenter="CombatSys.ui.previewRotate(1)" onmouseleave="CombatSys.ui.clearPreview()" onclick="CombatSys.act.rotate(1)">↻ 顺时拨动 (耗1火)</button>
+                        <button class="btn" id="btn-rot-ccw" onmouseenter="CombatSys.ui.previewRotate(-1)" onmouseleave="CombatSys.ui.clearPreview()" onclick="CombatSys.act.rotate(-1)">↺ 逆时拨动 (耗1火)</button>
+                    </div>
+                    <button class="btn" id="btn-end" style="border-color:var(--death-gate); color:#ff6b6b;" onclick="CombatSys.act.endTurn()">进入期末统一结算 (Phase 6)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-end" class="screen" style="justify-content:center; align-items:center; background:rgba(0,0,0,0.95); z-index:8000;">
+        <h1 id="ui-end-title" style="font-size:80px; margin-bottom:20px;">结局</h1>
+        <div id="ui-end-desc" style="font-size:24px; color:#aaa; margin-bottom:50px; text-align:center; line-height:1.6;"></div>
+        <button class="btn" style="font-size:24px; padding:15px 50px;" onclick="location.reload()">落叶归根 (返回主页)</button>
+    </div>
+</div>
+
+<script>
+/**
+ * =======================================================================
+ * 《奇门罗盘》 V1.7.4 (动态缩放与三才阵开局)
+ * =======================================================================
+ */
+
+const CONST = {
+    ASH_REQ: 2, SOFT_ENRAGE: 15, MAX_DAYS: 15,
+    COLOR: { 'none':'#777', 'jin':'#e6c229', 'mu':'#4caf50', 'shui':'#2196f3', 'huo':'#f44336', 'tu':'#8d6e63' },
+    NAME: { 'none':'无', 'jin':'金', 'mu':'木', 'shui':'水', 'huo':'火', 'tu':'土' },
+    SYNERGY: { 'jin_shui':1.5, 'mu_huo':1.5, 'shui_mu':1.5, 'huo_tu':1.5, 'tu_jin':1.5, 'jin_mu':0.6, 'mu_tu':0.6, 'shui_huo':0.6, 'huo_jin':0.6, 'tu_shui':0.6 }
+};
+
+const RNG = { seed: 0, setSeed(s) { this.seed = s; }, next() { this.seed = (this.seed * 9301 + 49297) % 233280; return this.seed / 233280; }, randi(min, max) { return min + Math.floor(this.next() * (max - min + 1)); }, randf() { return this.next(); } };
+
+const M_sk = (name, cost, req, type, mult, desc, special=null) => ({name, cost, reqAct:req, isUlt:req>0, type, mult, desc, special});
+const M_H = (id, name, el, hp, atk, def, tau, c, pd, hk, s1, s2, s3) => ({id, name, el, type:'hero', hp, atk, def, taunt:tau, cost:c, lore: '奇门四维修炼者。', passDesc: pd, hooks: hk||{}, skills:[s1, s2, s3]});
+const M_E = (id, name, type, el, hp, atk, def, tau, pd, rule, hk, s1, s2, s3) => ({id, name, type, el, hp, atk, def, taunt:tau, lore:'游荡于天地间的阴邪。', passDesc: pd, intentRule: rule, hooks: hk||{}, skills:[s1, s2, s3]});
+
+const DB = {
+    MetaUpgrades: [ {id:'hp', name:'百炼纸身', desc:'初始最高HP+20', cost:100, max:4}, {id:'atk', name:'淬毒兵刃', desc:'初始攻击力+3', cost:150, max:4}, {id:'ap_regen', name:'香火不熄', desc:'保底回火量+1', cost:300, max:2}, {id:'ap_max', name:'九鼎聚阴', desc:'香火上限+1', cost:400, max:2}, {id:'money', name:'五鬼搬财', desc:'冥钞获取+20%', cost:200, max:3} ],
+    Items: [ {id:'i_ap', name:'聚魂香', desc:'0AP，无耗插队立回4炷火。', cost:40}, {id:'i_heal', name:'孟婆汤', desc:'0AP，无耗插队全队回40%血。', cost:50}, {id:'i_shield', name:'金刚符', desc:'0AP，无耗插队全队获60盾。', cost:45}, {id:'i_bomb', name:'震天雷', desc:'0AP，无耗全屏100真实雷暴。', cost:60} ],
+    MapNodes: [
+        { title:'Day 1 荒村', enemies:['m_j1','m_m1'], gold:[30,50], isElite:false }, { title:'Day 2 乱葬', enemies:['m_s1','m_h1'], gold:[50,80], isElite:false },
+        { title:'Day 3 邪祟', enemies:['m_t1','m_j3'], gold:[70,100], isElite:false }, { title:'Day 4 险地', enemies:['m_m4','m_s2'], gold:[90,120], isElite:false },
+        { title:'Day 5 千面妖镜 (首领)', enemies:['b_1'], gold:[200,250], isElite:true }, { title:'Day 6 老林', enemies:['e_j1','m_t2'], gold:[100,140], isElite:false },
+        { title:'Day 7 凶宅', enemies:['e_m1','m_h2'], gold:[140,180], isElite:true }, { title:'Day 8 炼狱', enemies:['e_s1','m_t1'], gold:[160,200], isElite:false },
+        { title:'Day 9 泥潭', enemies:['e_h1','m_s4','m_j4'], gold:[150,190], isElite:false }, { title:'Day 10 缝合血屠 (首领)', enemies:['b_2'], gold:[300,350], isElite:true },
+        { title:'Day 11 冰封', enemies:['e_t1','e_m2'], gold:[200,250], isElite:true }, { title:'Day 12 虫谷', enemies:['b_3'], gold:[180,220], isElite:false },
+        { title:'Day 13 祭坛', enemies:['e_h2','e_t2','m_m3'], gold:[190,240], isElite:false }, { title:'Day 14 贪婪宝窟 (首领)', enemies:['b_4'], gold:[350,400], isElite:true },
+        { title:'Day 15 无头刑天像 (终局)', enemies:['b_5'], gold:[500,600], isElite:true }
+    ],
+    HeroPool: [
+        /* 金系 - 极致物理/真伤收割 */
+        M_H('h_j1','千机剑匣','jin',80,25,5,50,40,'死门友方受击，100%反击60%ATK真实伤害 (depth=1，单回合限2次)。',{onTurnStart:s=>s.c.icd=0, onHitAlly:(s,t,a,d)=>{if(s.stanceSilent||t.pos!==0||!a||a.isDead||d>=1)return; s.c.icd=(s.c.icd||0)+1; if(s.c.icd<=2) AQ.addFirst(async()=>{CombatSys.applyDmg(a,s.atk*0.6,true,s,{depth:1,unreflectable:true}); CombatSys.ui.float(s.uid,"剑应",CONST.COLOR.jin); CombatSys.ui.shake();});}}, M_sk('吐锐',1,0,'single',1.0,'单体挂金。'), M_sk('磨剑',3,0,'fn',0,'减伤15%，下次攻击基础倍率升至200%且必附易伤。','hj1_s'), M_sk('万剑归宗',0,3,'fn',1.5,'全体150%。带有土印记且HP<15%触发无视数值的绝对斩杀。','hj1_u')),
+        M_H('h_j2','刽子手残魂','jin',80,25,5,50,60,'对处于眩晕或断红线(没锁定目标)的敌人，最终爆伤+50%。',{onHitCalc:(s,ctx)=>{if(ctx.attacker===s&&(ctx.target.buffs.stun>0||ctx.target.intentTarget===-1)){ctx.mult*=1.5; ctx.isCrit=true;}}}, M_sk('快斩',1,0,'single',1.0,'基础攻击。'), M_sk('剔骨连环',3,0,'fn_enemy',0.6,'3段60%连击，若目标眩晕后2段必暴。','hj2_s'), M_sk('午时三刻',0,3,'fn_enemy',2.5,'无视50%防御的250%极效斩击。直接击杀目标立回2火并产2灰。','hj2_u')),
+        M_H('h_j3','千机连弩','jin',80,25,5,50,80,'队友发动depth>=1追击攻击，自身100%追击40%ATK真伤 (depth=2，单回限2)。',{onTurnStart:s=>s.c.icd=0, onGlobalDepth:(s,d,src,tgt)=>{if(s.stanceSilent||d<1||!src.isPlayer||src===s)return; s.c.icd=(s.c.icd||0)+1; if(s.c.icd<=2) AQ.addFirst(async()=>{CombatSys.applyDmg(tgt,s.atk*0.4,true,s,{depth:2,unreflectable:true}); CombatSys.ui.float(s.uid,"扣机",CONST.COLOR.jin);});}}, M_sk('射弩',1,0,'single',1.0,'单体射击。'), M_sk('满弦三连',3,0,'fn_enemy',0,'3段连击(首段挂印，后2段为depth=1纯伤)。','hj3_s'), M_sk('暴雨梨花',0,3,'fn',1.2,'全屏120%。每击杀一敌全队回1火。','hj3_u')),
+        M_H('h_j4','点金神笔','jin',80,25,5,50,100,'全队任何 depth>=1 的伤害必定暴击(1.5倍乘区)。',{onHitCalc:(s,ctx)=>{if(ctx.depth>=1&&ctx.attacker.isPlayer) ctx.isCrit=true;}}, M_sk('点墨',1,0,'single',1.0,'基础攻击。'), M_sk('批红',2,0,'fn_enemy',0,'对敌挂2回合破绽(承伤+30%)。','hj4_s'), M_sk('铁画银钩',0,3,'fn_enemy',1.8,'单体180%引爆。我方每有1层天机追加30%ATK物理真伤。','hj4_u')),
+        M_H('h_j5','飞燕穿云','jin',80,25,5,50,120,'对护盾或防破易伤的敌人终伤+30%。',{onHitCalc:(s,ctx)=>{if(ctx.attacker===s&&(ctx.target.buffs.shield>0||ctx.target.buffs.vulnerable>0)) ctx.mult*=1.3;}}, M_sk('燕回',1,0,'single',1.0,'普通攻击。'), M_sk('裂帛',2,0,'fn_enemy',1.5,'无视护盾强制附加150%碎盾伤。','hj5_s'), M_sk('百鸟朝凤',0,3,'random2',1.5,'随机2人挂金，强触发必暴斩破伤害。')),
+
+        /* 木系 - 种煞铺垫与机制永动机 */
+        M_H('h_m1','悬棺枯骨','mu',110,18,15,100,40,'回合初若处生门，强制扣自身15%MaxHP等额群奶。(自身HP<20%时休眠防自杀)。',{onTurnStart:s=>{if(s.stanceSilent||s.pos===0||s.hp<s.maxHp*0.2)return; AQ.addFirst(async()=>{let d=Math.floor(s.maxHp*0.15); CombatSys.applyDmg(s,d,true,s,{depth:0}); RunSys.party.forEach(p=>{if(p&&!p.isEmpty&&!p.isDead&&!p.isBlackHole) CombatSys.heal(p,d);}); CombatSys.ui.float(s.uid,"枯木逢春",CONST.COLOR.mu);});}}, M_sk('骨爪',1,0,'single',1.0,'普攻。'), M_sk('抽筋拔骨',2,0,'fn_enemy',1.2,'自身扣30%当前HP，给目标及相邻各挂1火。','hm1_s'), M_sk('同魂共死',0,3,'fn',0,'强行与存活友方平分当前HP百分比(无视禁疗盾)。','hm1_u')),
+        M_H('h_m2','扎纸匠人','mu',110,18,15,100,60,'敌受我方 depth>=1 伤害，100%几率挂1木(depth=2，ICD 3)。',{onTurnStart:s=>s.c.icd=0, onGlobalDepth:(s,d,src,tgt)=>{if(s.stanceSilent||d<1||!src.isPlayer||tgt.isPlayer)return; s.c.icd=(s.c.icd||0)+1; if(s.c.icd<=3) CombatSys.applyMks(tgt,'mu',1,s,{depth:2});}}, M_sk('扎人',1,0,'single',1.0,'单伤。'), M_sk('死锁藤蔓',2,0,'fn_enemy',1.0,'单体木印死锁1回合(异色引爆出伤但不掉层)。','hm2_s'), M_sk('万蛊噬心',0,3,'fn',0,'瞬爆全场木，每层结算80%ATK尸毒真伤。','hm2_u')),
+        M_H('h_m3','泣血藤娘','mu',110,18,15,100,80,'Phase 6期末强制扣10%MaxHP，对本回合未受击敌挂1木。',{onPhase6:s=>{if(s.stanceSilent||s.hp<s.maxHp*0.15)return; CombatSys.applyDmg(s,Math.floor(s.maxHp*0.1),true,s,{depth:0}); CombatSys.state.enemies.forEach(e=>{if(!e.isDead&&!e.vessel.hitThisTurn) CombatSys.applyMks(e,'mu',1,s,{depth:0});});}}, M_sk('鞭笞',1,0,'single',1.0,'普攻。'), M_sk('寄生同脉',2,0,'fn',0,'与生门换位，该队友下次攻击附带挂木(depth=1)。','hm3_s'), M_sk('万藤绞杀',0,3,'fn_enemy',1.5,'清空目标木，转为永久沉重。','hm3_u')),
+        M_H('h_m4','牵丝傀儡','mu',110,18,15,100,100,'生门时自动与死门队友连线。',{onTurnStart:s=>s.c.link=(s.pos!==0?RunSys.party[0]:null)}, M_sk('抛针',1,0,'single',1.0,'单体。'), M_sk('同频共振',2,0,'fn',0,'被连线队友下次耗火技能，复制1次无耗攻击(depth=1)。','hm4_s'), M_sk('千丝万缕',0,3,'fn',0,'全队本回合所有 depth>=1 攻击，获自身15%MaxHP吸血盾。','hm4_u')),
+        M_H('h_m5','太极算筹','mu',110,18,15,100,120,'回合初处生门，自动为全队攻击最高者加2天机。',{onTurnStart:s=>{if(s.stanceSilent||s.pos===0)return; let p=[...RunSys.party].sort((a,b)=>((b&&!b.isEmpty)?b.atk:0)-((a&&!a.isEmpty)?a.atk:0))[0]; if(p){p.buffs.tianji+=2; CombatSys.ui.float(p.uid,"天机+2","#fff");}}}, M_sk('落筹',1,0,'single',1.0,'单攻。'), M_sk('天机牵引',2,0,'fn_ally',0,'单体友军下次耗火强+2，终伤放大50%。','hm5_s'), M_sk('森罗万象',0,3,'fn',0,'引爆全场木，每引爆1层全队分配1天机。','hm5_u')),
+        M_H('h_m6','捣药仙童','mu',110,18,15,100,120,'Phase 6 尸毒结算时，自身立回毒伤50%生命。',{onPhase6:s=>{if(s.stanceSilent||s.buffs.poison<=0)return; CombatSys.heal(s,Math.floor(s.buffs.poison*10*0.5));}}, M_sk('捣药',1,0,'single',1.0,'攻击。'), M_sk('金针度穴',2,0,'fn_ally',1.2,'恢复120%ATK，溢出全转实体盾。','hm6_s'), M_sk('悬壶济世',0,3,'fn',0,'强引爆全场木(绝不产尸毒)，转化全队极效回血。','hm6_u')),
+
+        /* 水系 - 运转引擎与香火提炼 */
+        M_H('h_s1','引血莲童','shui',90,15,12,80,40,'永远死锁生门。我方主动耗血的50%转永久盾。',{onHitAlly:(s,t,a,d,amt,opts)=>{let tg=opts.tags||[]; if(s.stanceSilent||!t.isPlayer||d!==0||tg.includes('dot')||a!==t)return; t.buffs.shield+=Math.floor(amt*0.5);}}, M_sk('水花',1,0,'single',1.0,'弱流。'), M_sk('净血咒',2,0,'fn_ally',0,'清除队友全部Debuff，成功清禁疗立回2火。','hs1_s'), M_sk('倒转黄泉',0,3,'fn',0,'引爆全队护盾，每50盾对全体敌方造15真伤。','hs1_u')),
+        M_H('h_s2','忘川摆渡人','shui',90,15,12,80,60,'上回合我方无阵亡，生门产灰效率+50%。',{}, M_sk('挥桨',1,0,'single',1.0,'单攻。'), M_sk('逆流',2,0,'fn',0,'生门队友与死门互换，新死门回25%HP(若黑洞则防塌缩)。','hs2_s'), M_sk('沧海横流',0,3,'fn',0,'强制引爆敌最高层印记，无条件视为水滋养并满产火。','hs2_u')),
+        M_H('h_s3','司晨玉鸡像','shui',90,15,12,80,80,'土系镇压打断红线时，额外产2灰。',{onInterrupt:(s,atk,tgt)=>{CombatSys.state.ash+=2; CombatSys.ui.float(s.uid,"吉音产灰","#fff");}}, M_sk('啄音',1,0,'single',1.0,'单攻。'), M_sk('净水甘霖',2,0,'fn_ally',0,'净化队友，强制顺时针平移1格。','hs3_s'), M_sk('泽被苍生',0,3,'fn',0,'全队回3火，获15%减伤守备。','hs3_u')),
+        M_H('h_s4','灵犀墨童','shui',90,15,12,80,100,'我方打出 depth=0(耗火)的伤害，提炼1钱香灰。',{onHitAlly:(s,t,a,d)=>{if(d===0&&a&&a.isPlayer&&!t.isPlayer){CombatSys.state.ash++; CombatSys.ui.float(s.uid,"研墨","#fff");}}}, M_sk('点墨',1,0,'single',1.0,'单体。'), M_sk('甘霖洗髓',2,0,'fn_ally',1.0,'单体恢复100%，异色强制洗为1水并凝1火。','hs4_s'), M_sk('墨染乾坤',0,3,'fn',0,'全队获墨甲耗灰抵挡30%伤害。','hs4_u')),
+        M_H('h_s5','天机衍算使','shui',90,15,12,80,120,'耗1火获1天机。满5层触发0AP补充算式全屏100%真伤(depth=1)。',{onGlobalApSpend:(s,c)=>{s.buffs.tianji+=c; if(s.buffs.tianji>=5){s.buffs.tianji=0; AQ.addFirst(async()=>{if(s.stanceSilent)return; CombatSys.ui.log("天机算式爆发",CONST.COLOR.shui); CombatSys.state.enemies.forEach(e=>{if(!e.isDead)CombatSys.applyDmg(e,s.atk*(s.c.tm?2:1),true,s,{depth:1,unreflectable:true});});});}}}, M_sk('衍算',1,0,'single',1.0,'普攻。'), M_sk('大衍之数',3,0,'fn_enemy',1.2,'单体120%伤害，直产3天机。','hs5_s'), M_sk('天道窥探',0,3,'fn',0,'群回30%，直获5天机，且两回内补充算式倍率200%。','hs5_u')),
+
+        /* 火系 - 极致核爆与代价转换 */
+        M_H('h_h1','血刹判官','huo',70,30,5,50,40,'友方主动扣血，获血煞增伤15%(上限3)。',{onHitAlly:(s,t,a,d,amt,opts)=>{let tg=opts.tags||[]; if(d===0&&t.isPlayer&&a===t&&!tg.includes('dot'))s.c.xs=Math.min(3,(s.c.xs||0)+1);}, onHitCalc:(s,ctx)=>{if(ctx.attacker===s)ctx.mult*=(1+(s.c.xs||0)*0.15);}}, M_sk('朱笔',1,0,'single',1.0,'火判。'), M_sk('焚身成仁',3,0,'fn_enemy',2.5,'强制扣30%MaxHP，造250%真伤挂2火。','hh1_s'), M_sk('判官批甲',0,3,'fn_enemy',3.0,'大凶转移天罚至死门。','hh1_u')),
+        M_H('h_h2','吞火铜蟾','huo',70,30,5,50,60,'成功触发异色冲煞，基础ATK永久+5%。',{onDetonate:(s,atk)=>{if(atk===s){s.customStats.atk+=Math.floor(s.atk*0.05); s.updateStats(); CombatSys.ui.float(s.uid,"ATK+5%","#f00");}}}, M_sk('吐火',1,0,'single',1.0,'火球。'), M_sk('偷天换日',2,0,'fn_enemy',0,'耗2灰单体异色强转火且翻倍。','hh2_s'), M_sk('金蟾散财',0,3,'fn',0,'引爆所有火每层立回1火。','hh2_u')),
+        M_H('h_h3','掌灯红袖','huo',70,30,5,50,80,'回合末未耗尽火进守备，额外为死门提供10%减伤。',{onTurnEnd:s=>{if(!s.stanceSilent&&!s.acted&&RunSys.party[0]&&!RunSys.party[0].isEmpty)RunSys.party[0].buffs.defendBonus=true;}}, M_sk('秉烛',1,0,'single',1.0,'烛火。'), M_sk('火树银花',2,0,'aoe',0.8,'十字80%火挂1火。'), M_sk('灯影憧憧',0,3,'fn',0,'引爆火印记爆燃倍率放大1.5倍。','hh3_u')),
+
+        /* 土系 - 死门承伤与强控镇压 */
+        M_H('h_t1','守墓活尸','tu',150,12,25,300,40,'场上有1空槽/墓碑/黑洞，终伤减免15%。',{onHitDmgMod:(s,dmg)=>{if(RunSys.party.some(p=>p&&(p.isTombstone||p.isBlackHole||p.isEmpty))) return dmg*0.85; return dmg;}}, M_sk('挖坟',1,0,'single',1.0,'泥击。'), M_sk('立碑',2,0,'fn',0,'强制传墓碑至死门赋予绝对免伤(抵消红线)。','ht1_s'), M_sk('借尸还魂',0,3,'fn_enemy',0,'摧毁墓碑召唤无印分身真伤。','ht1_u')),
+        M_H('h_t2','铜甲魁拔','tu',150,12,25,300,60,'处死门免伤30%(即红线由 2.0 倍降至 1.4 倍)。',{onHitDmgMod:(s,dmg)=>{if(s.pos===0) return dmg*0.7; return dmg;}}, M_sk('魁拳',1,0,'single',1.0,'重击。'), M_sk('嘲风',2,0,'fn',0,'绝对覆写获+500技能嘲讽，强吸红线1回获20%盾。','ht2_s'), M_sk('泰山压顶',0,3,'aoe',1.0,'无视红线全屏，若冲煞强挂眩晕。')),
+        M_H('h_t3','镇墓兽首','tu',150,12,25,300,80,'死门时场上有眩晕敌，外加20%免伤。',{onHitDmgMod:(s,dmg)=>{if(s.pos===0&&CombatSys.state.enemies.some(e=>e.buffs.stun>0)) return dmg*0.8; return dmg;}}, M_sk('撕咬',1,0,'single',1.0,'咬击。'), M_sk('画地为牢',2,0,'fn_enemy',0,'引爆异色>=2强眩晕;1层推迟，获15%盾。','ht3_s'), M_sk('流沙吞渊',0,3,'fn',1.2,'全屏强引爆。无印强挂2土底料。','ht3_u')),
+        M_H('h_t4','八卦阵盘','tu',150,12,25,300,100,'死门受击必触发50%ATK真伤反击(depth=1，ICD 3次，防爆栈)。',{onTurnStart:s=>s.c.icd=0, onHitAlly:(s,t,a,d,amt,opts)=>{let tg=opts.tags||[]; if(s.stanceSilent||t!==s||s.pos!==0||d>=1||!a||a.isDead||tg.includes('dot'))return; s.c.icd=(s.c.icd||0)+1; if(s.c.icd<=3) AQ.addFirst(async()=>{CombatSys.applyDmg(a,s.atk*0.5,true,s,{depth:1,unreflectable:true}); CombatSys.ui.float(a.uid,"八卦反震",CONST.COLOR.tu);});}}, M_sk('八卦',1,0,'single',1.0,'震位。'), M_sk('奇门遁甲',2,0,'fn',0,'获高额盾，嘲讽临时+300强吸红线。','ht4_s'), M_sk('两仪生四象',0,3,'fn_enemy',0,'引爆眩晕，全队深度1无耗普攻一次。','ht4_u')),
+        M_H('h_t5','浑天铜仪','tu',150,12,25,300,120,'死门受直伤时，生门队友各加1天机。',{onHitAlly:(s,t,a,d,amt,opts)=>{let tg=opts.tags||[]; if(t===s&&s.pos===0&&!tg.includes('dot')&&!s.stanceSilent){RunSys.party.forEach((p,i)=>{if(i>0&&p&&!p.isEmpty&&!p.isTombstone&&!p.isBlackHole){p.buffs.tianji+=1;CombatSys.ui.float(p.uid,"天机+1","#fff");}});}}}, M_sk('运转',1,0,'single',1.0,'星击。'), M_sk('星轨固化',2,0,'fn',0,'获30%盾，嘲讽临时+300。','ht5_s'), M_sk('斗转星移',0,3,'fn',1.0,'全体推迟10%，产1灰。','ht5_u'))
+    ],
+    // 这里保留怪物的 100% 满状态基准面板，由 Entity.updateStats 动态下调
+    Enemies: [
+        M_E('b_1','千面铜镜妖(首领)','boss','jin',1200,30,20,50,'受 depth>=1 伤害叠共振。满8层强清指令并施天罚。','normal',{onHit:(s,a,dmg,opts)=>{let dp=opts.depth||0; if(dp>=1){s.c.gz=(s.c.gz||0)+1; CombatSys.ui.float(s.uid,`共振x${s.c.gz}`,CONST.COLOR.jin); if(s.c.gz>=8){s.c.gz=0; AQ.clear(); CombatSys.ui.shake(); CombatSys.ui.log("【碎镜共鸣】队列强行熔断清空！","#f00"); RunSys.party.forEach(p=>{if(!p.isEmpty&&!p.isDead&&!p.isBlackHole)CombatSys.applyDmg(p,160,true,s,{depth:1,tags:['Absolute_Karma']});});}}}}, M_sk('镜光',0,0,'single',1.0,'100%直伤。'), M_sk('折射护盾',0,0,'fn',0,'300盾绝对反弹第一次单体直伤。','e_b1_s'), M_sk('镜花水月',0,3,'fn',0,'全屏真实处决。','e_b1_u')),
+        M_E('b_2','缝合血屠(首领)','boss','mu',1800,35,10,50,'单次最终受伤 > MaxHP20%(360点)时，超出部分强削75%。','normal',{onHitDmgMod:(s,dmg)=>{let cap=s.maxHp*0.2; if(dmg>cap){CombatSys.ui.float(s.uid,"脂肪剥离","#4caf50"); return cap+(dmg-cap)*0.25;} return dmg;}}, M_sk('剁肉大劈',0,0,'single',1.2,'沉重物理120%。'), M_sk('吞噬血肉',0,0,'fn',0,'吞噬恢复15% Max HP。','e_b2_s'), M_sk('血肉崩坏',0,3,'fn',0.8,'敌方全体附加尸毒。','e_b2_u')),
+        M_E('b_3','撼地擂鼓灵(首领)','boss','tu',3000,45,30,50,'意图红线每被土系镇压或推条，永久获1层激昂(终伤+25%)。','normal',{onInterrupt:(s,atk,tgt)=>{if(tgt===s){s.c.ja=(s.c.ja||0)+1;CombatSys.ui.float(s.uid,"激昂","#f44");}},onAct:s=>s.c.ja=0}, M_sk('擂鼓',0,0,'single',0.5,'50%单伤。'), M_sk('震波',0,0,'aoe',0.8,'十字推迟。'), M_sk('天崩地裂',0,3,'fn',1.2,'激昂>=2倍率直接翻倍秒杀。','e_b3_u')),
+        M_E('b_4','窃火贪兽(精英)','elite','huo',1500,25,15,50,'Phase 6 期末结算时，未耗香火≥7强偷3炷转自身300点盾。','normal',{onPhase6:s=>{if(CombatSys.state.ap>=7){CombatSys.state.ap-=3;s.buffs.shield+=300;CombatSys.ui.float(s.uid,"窃火成盾","#f44");}}}, M_sk('撕咬',0,0,'fn',1.0,'100%吸血。','e_b4_s1'), M_sk('火球吐息',0,0,'single',1.0,'挂1层火。'), M_sk('贪火爆破',0,3,'fn',0,'引爆护盾对死门真伤处决。','e_b4_u')),
+        M_E('b_5','无头刑天像(首领)','boss','tu',4000,50,40,50,'击杀纸人或墓碑立回10%HP并永久+10%ATK。遭遇黑洞必触发反弹。','tier0_xingtian',{onDeathAlly:(s,t)=>{if(t.isPlayer){s.hp=Math.min(s.maxHp,s.hp+s.maxHp*0.1); s.customStats.atk+=Math.floor(s.baseData.atk*0.1); s.updateStats(); CombatSys.ui.float(s.uid,"血涌","#f00");}}}, M_sk('巨斧横扫',0,0,'fn',0,'Tier 0强锁死门及相邻(2.0/1.0)。','e_b5_s1'), M_sk('怒吼镇魂',0,0,'fn',0,'强制低嘲讽活体底层眩晕挂起。','e_b5_s2'), M_sk('开天辟地',0,3,'fn',3.0,'无视防御死门300%毁灭，黑洞真实溅射。','e_b5_u')),
+
+        M_E('m_j1','游魂剑客','mob','jin',250,15,5,50,'每次受击ATK+10%(上限5次)。','normal',{onHit:s=>{if((s.c.am||0)<5){s.c.am=(s.c.am||0)+1;s.customStats.atk+=Math.floor(s.baseData.atk*0.1);s.updateStats();CombatSys.ui.float(s.uid,"攻+","var(--ele-jin)");}}}, M_sk('剑刺',0,0,'single',1.0,'普攻。'), M_sk('金印',0,0,'single',1.0,'挂金。'), M_sk('死门连击',0,3,'single',1.5,'3段必暴。')),
+        M_E('e_j1','铁甲尸','elite','jin',1000,30,15,50,'登场400盾，有盾免疫印记。','normal',{onCombatStart:s=>s.buffs.shield+=400}, M_sk('重击',0,0,'single',1.2,'沉重。'), M_sk('绝对吸附',0,0,'fn',0,'Tier 1绝对锁定强吸全场红线。','e_ej1_s'), M_sk('粉碎盾',0,3,'fn',0,'碎盾对死门物理真伤。','e_ej1_u')),
+        M_E('m_j3','铜钱镖客','mob','jin',250,15,5,50,'Tier 2 机制锁定永远无视嘲讽强锁HP最低者。','tier2_lowest_hp',{}, M_sk('铜钱镖',0,0,'single',1.0,'单体。'), M_sk('破绽',0,0,'fn',0,'挂物理易伤(承伤+30%)。','e_mj3_s'), M_sk('漫天花雨',0,3,'random3',1.0,'多段真伤。')),
+        M_E('m_j4','噬金鼠妖','mob','jin',250,15,5,50,'造成伤害时额外按2.0倍比例削盾。','normal',{}, M_sk('鼠咬',0,0,'single',1.0,'单体。'), M_sk('窃火',0,0,'fn',0,'强窃我方1钱香灰。','e_mj4_s'), M_sk('真伤',0,3,'single',1.5,'无法闪避的150%真伤。')),
+        // 【核心修复】：老树的百分比回血下调至 10%，避免前期被恶心
+        M_E('m_m1','枯藤老树','mob','mu',350,12,10,50,'Phase 6 为场上血量最低敌军回10%HP。','normal',{onPhase6:s=>{let m=CombatSys.state.enemies.reduce((a,b)=>((b&&!b.isDead&&b.hp/b.maxHp<a.hp/a.maxHp)?b:a),s); if(m){m.hp=Math.min(m.maxHp,m.hp+Math.floor(m.maxHp*0.1)); CombatSys.ui.float(m.uid,"+10%治愈","#4caf50");}}}, M_sk('枯藤',0,0,'single',1.0,'普攻。'), M_sk('木印',0,0,'single',1.0,'挂木。'), M_sk('受击回血',0,3,'self_buff',0,'群体光环。')),
+        M_E('e_m1','蛊毒巫女','elite','mu',900,25,10,50,'所有攻击强贯穿护盾挂尸毒。','normal',{onHitAlly:(s,t,atk)=>{if(atk===s && t.isPlayer) t.buffs.poison++;}}, M_sk('毒降',0,0,'single',1.0,'单伤。'), M_sk('引爆',0,0,'fn',0,'瞬间结算3回DOT。','e_em1_s'), M_sk('全屏挂毒',0,3,'fn',0,'全场强挂2层尸毒。','e_em1_u')),
+        M_E('e_m2','吊死鬼','elite','mu',800,30,10,50,'每回合首次受到单体直伤强降为1。','normal',{onTurnStart:s=>s.c.icd=0, onHitDmgMod:(s,dmg)=>{if((s.c.icd||0)===0){s.c.icd=1; CombatSys.ui.float(s.uid,"降1化解","#aaa"); return 1;} return dmg;}}, M_sk('白绫',0,0,'single',1.0,'单击。'), M_sk('拖拽',0,0,'fn',0,'将目标强拖死门(若为黑洞失效)。','e_em2_s'), M_sk('绞杀',0,3,'fn',1.5,'150%，若目标HP<20%即死。','e_em2_u')),
+        M_E('m_m4','扎纸童子','mob','mu',250,15,5,50,'双子在场+30%攻。一方死另一方立刻满血狂暴。','normal',{onDeath:s=>{CombatSys.state.enemies.forEach(e=>{if(e.id==='m_m4'&&!e.isDead){e.hp=e.maxHp;e.customStats.atk+=Math.floor(e.atk*0.5);e.updateStats();CombatSys.ui.float(e.uid,"满血狂暴!","#f00");}});}}, M_sk('扎刺',0,0,'single',1.0,'单击。'), M_sk('复制',0,0,'single',1.0,'单击。'), M_sk('牺牲召唤',0,3,'self_buff',0,'扣50%HP召分身。')),
+        M_E('m_s1','溺水女鬼','mob','shui',250,15,5,50,'对【生门】目标造成伤害倍率+30%。','normal',{onHitCalc:(s,ctx)=>{if(ctx.attacker===s && !ctx.isDG) ctx.mult*=1.3;}}, M_sk('水花',0,0,'single',1.0,'普攻。'), M_sk('水波',0,0,'single',1.0,'挂水。'), M_sk('乱盘',0,3,'fn',0,'强制罗盘随机转动。','e_ms1_u')),
+        M_E('m_s2','忘川水鬼','mob','shui',280,12,5,50,'免疫水印记。','normal',{onCombatStart:s=>s.c.wImm=1}, M_sk('水爪',0,0,'single',1.0,'普攻。'), M_sk('净化',0,0,'fn',0,'净化我方异印记防止冲煞。','e_ms2_s'), M_sk('退条',0,3,'fn',0,'全队推迟20%，剥夺1火。','e_ms2_u')),
+        M_E('e_s1','寒冰煞','elite','shui',1000,25,10,50,'受近战攻击挂冰缓(15%减速)。','normal',{onHit:(s,a)=>{if(a&&a.isPlayer)a.buffs.freeze++;}}, M_sk('冰刺',0,0,'single',1.0,'普攻。'), M_sk('冻结',0,0,'fn',0,'单体强冻结剥夺被动。','e_es1_s'), M_sk('引爆',0,3,'aoe',1.5,'全屏引爆冰缓真伤。')),
+        M_E('m_s4','祈雨泥偶','mob','shui',350,10,10,50,'存活期全场敌军受疗+50%。','normal',{}, M_sk('泥丸',0,0,'single',1.0,'普攻。'), M_sk('祈雨',0,0,'fn',0,'敌全体回50HP。','e_ms4_s'), M_sk('清印',0,3,'fn',0,'强制清空敌全体身上玩家印记。','e_ms4_u')),
+        M_E('m_h1','提灯小鬼','mob','huo',200,18,5,50,'阵亡触发自爆对死门固定50真伤。','normal',{onDeath:s=>{let p=RunSys.party[0]; if(p&&!p.isEmpty&&!p.isBlackHole) CombatSys.applyDmg(p,50,true,s,{depth:1});}}, M_sk('烛火',0,0,'single',1.0,'普攻。'), M_sk('挂火',0,0,'single',1.0,'挂火。'), M_sk('十字爆',0,3,'aoe',1.2,'爆破。')),
+        M_E('m_h2','爆裂纸人','mob','huo',200,20,5,50,'HP越低攻击越高(最高+100%)。','normal',{onTurnStart:s=>{s.customStats.atk=Math.floor(s.baseData.atk*(1+(s.maxHp-s.hp)/s.maxHp)); s.updateStats();}}, M_sk('自残',0,0,'fn',1.0,'自身扣5%。','e_mh2_s'), M_sk('必暴',0,0,'fn',0,'自残20%获必定暴击。','e_mh2_s2'), M_sk('陨爆',0,3,'fn',0,'直接阵亡，全屏等损HP真实火伤。','e_mh2_u')),
+        M_E('e_h1','旱魃行尸','elite','huo',1100,30,10,50,'光环我方治疗减半。大招绝对禁疗。','normal',{}, M_sk('旱击',0,0,'single',1.0,'普攻。'), M_sk('吸血',0,0,'fn',1.2,'附带50%吸血。','e_eh1_s'), M_sk('禁疗',0,3,'fn',0.8,'挂载2回绝对禁疗(转盾)。','e_eh1_u')),
+        M_E('e_h2','焚香炉妖','elite','huo',900,25,10,50,'玩家主动耗火(depth=0)，其获1层香火缭绕。','normal',{onGlobalApSpend:(s,c)=>s.c.fx=(s.c.fx||0)+c}, M_sk('炉击',0,0,'single',1.0,'普攻。'), M_sk('耗火惩戒',0,0,'fn',0,'强制我方下一次耗火+1。','e_eh2_s'), M_sk('引爆',0,3,'fn',0,'消耗层数每层15点真实全屏伤害。','e_eh2_u')),
+        M_E('m_t1','守墓石兽','mob','tu',400,12,30,50,'受非弱点直伤减免25%。','normal',{onHitDmgMod:(s,dmg)=>dmg*0.75}, M_sk('石砸',0,0,'single',1.0,'普攻。'), M_sk('挂土',0,0,'single',1.0,'挂土。'), M_sk('石化',0,3,'fn',0,'Tier -1 强制状态覆写锁死门临时嘲讽清零。','e_mt1_u')),
+        M_E('m_t2','泥泞妖','mob','tu',300,15,50,50,'极高物防(直伤强行打折80%，逼迫用真伤)。','normal',{onHitDmgMod:(s,dmg)=>dmg*0.2}, M_sk('泥击',0,0,'single',1.0,'普攻。'), M_sk('泥甲',0,0,'fn',0,'友军挂200点泥潭护盾。','e_mt2_s'), M_sk('虚弱',0,3,'fn',0,'我方后续3次追加攻击变为1点。','e_mt2_u')),
+        M_E('e_t1','夯土僵尸','elite','tu',1200,35,40,50,'绝对霸体免疫推条和眩晕。','normal',{onHit:s=>{if(s.buffs.stun>0){s.buffs.stun=0;CombatSys.ui.float(s.uid,"霸体免控","#fff");}}}, M_sk('迟缓',0,0,'single',1.5,'重击。'), M_sk('蓄力',0,0,'fn',0,'原地蓄力跳过本回合，下回ATK+150%。','e_et1_s'), M_sk('毁灭',0,3,'fn',2.0,'对生门伤害翻倍。','e_et1_u')),
+        M_E('e_t2','墓碑恶灵','elite','tu',1500,35,20,50,'场上有空槽/墓碑时自身免伤80%。大招击杀刚体化。','normal',{onHitDmgMod:(s,dmg)=>{if(RunSys.party.some(p=>p&&(p.isEmpty||p.isTombstone||p.isBlackHole))) return dmg*0.2; return dmg;}}, M_sk('鬼爪',0,0,'single',1.0,'普攻。'), M_sk('碎碑',0,0,'fn',0,'秒杀粉碎我方1个墓碑。','e_et2_s'), M_sk('处决',0,3,'fn',1.5,'击杀绝对禁止剔除数组，化为深渊黑洞。','e_et2_u'))
+    ]
+};
+
+const Art = {
+    getHero(el) { if(!el||el==='none') return ''; let c=CONST.COLOR[el], n=CONST.NAME[el]; return `<svg viewBox="0 0 100 120" style="width:100%;height:100%;filter:drop-shadow(0 4px 5px rgba(0,0,0,0.8));"><polygon points="50,15 20,55 20,95 50,115 80,95 80,55" fill="#151515" stroke="${c}" stroke-width="2"/><circle cx="50" cy="35" r="14" fill="#e0d5ba" stroke="#222" stroke-width="2"/><text x="50" y="40" font-size="12" fill="#222" font-weight="bold" text-anchor="middle">${n}</text><path d="M 40 65 L 60 65 L 50 95 Z" fill="${c}" opacity="0.8"/></svg>`; },
+    getEnemy(t) { if(!t) return ''; let isB=t.includes('boss'), c=isB?'#8b1d1d':'#555', e=isB?'#ff0':'#f00', sc=isB?'transform="scale(1.2) translate(-8,-8)"':''; return `<svg viewBox="0 0 100 120" style="width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(139,29,29,0.5));"><g ${sc}><path d="M 50 10 Q 90 40 80 110 L 20 110 Q 10 40 50 10 Z" fill="#111" stroke="${c}" stroke-width="3"/><circle cx="35" cy="50" r="6" fill="${e}"/><circle cx="65" cy="50" r="6" fill="${e}"/><path d="M 35 80 Q 50 100 65 80" fill="none" stroke="${e}" stroke-width="3"/></g></svg>`; }
+};
+
+const SaveSys = {
+    data: { yinde: 0, upgrades: {}, activeRun: null },
+    load() { try { let s=localStorage.getItem('QM_V17_Master'); if(s) { let p=JSON.parse(s); if(p&&typeof p==='object') this.data=p; } } catch(e){} if(!this.data) this.data={yinde:0,upgrades:{},activeRun:null}; if(!this.data.upgrades) this.data.upgrades={}; },
+    save() { localStorage.setItem('QM_V17_Master', JSON.stringify(this.data)); }
+};
+
+class Entity {
+    constructor(data, isP=false, isE=false, ss=null) {
+        this.uid = 'ent_'+Math.random().toString(36).substr(2,6); this.isPlayer=isP; this.isEmpty=isE;
+        if(isE) { this.id='empty'; this.name='空阵眼'; this.elem='none'; this.isTombstone=true; this.isDead=true; this.isBlackHole=false; this.level=1; this.hp=0; this.maxHp=1; this.atk=0; this.def=0; this.baseTaunt=0; this.fragments=0; this.actCount=0; this.skills=[]; this.resetCombat(); return; }
+        let base = isP ? DB.HeroPool.find(x=>x.id===data.id) : DB.Enemies.find(x=>x.id===data.id); if(!base) { Object.assign(this, new Entity(null,true,true)); return; }
+        this.baseData=base; this.id=base.id;
+        if(ss) { this.level=ss.level||1; this.fragments=ss.fragments||0; this.actCount=0; this.customStats=ss.customStats||{hp:0,atk:0,def:0}; this.isDead=!!ss.isDead; this.isTombstone=!!ss.isTombstone; this.isBlackHole=!!ss.isBlackHole; this.stanceSilent=!!ss.stanceSilent; this.isRigid=!!ss.isRigid; }
+        else { this.level=1; this.fragments=0; this.actCount=0; this.customStats={hp:0,atk:0,def:0}; this.isDead=false; this.isTombstone=false; this.isBlackHole=false; this.stanceSilent=false; this.isRigid=false; }
+        this.updateStats(); this.hp = (ss&&ss.hp!==undefined) ? ss.hp : this.maxHp; this.resetCombat();
+    }
+
+    // 【核心修复防线】: 天道历法缩放。依据天数对所有敌人的生命与攻击进行曲线打折
+    updateStats() { 
+        if(this.isEmpty||!this.baseData)return; 
+        this.name=this.baseData.name; 
+        this.elem=this.baseData.el||'none'; 
+        this.type=this.baseData.type; 
+        this.skills=this.baseData.skills||[]; 
+        this.intentRule=this.baseData.intentRule||'normal'; 
+        let lv=this.level-1;
+
+        if (this.isPlayer) {
+            let mHp=(SaveSys.data.upgrades.hp||0)*20, mAtk=(SaveSys.data.upgrades.atk||0)*3; 
+            this.maxHp=this.baseData.hp+mHp+lv*15+(this.customStats.hp||0); 
+            this.atk=this.baseData.atk+mAtk+lv*4+(this.customStats.atk||0); 
+            this.def=this.baseData.def+lv*2+(this.customStats.def||0); 
+        } else {
+            let day = (typeof RunSys !== 'undefined' && RunSys.day !== undefined) ? RunSys.day : 1;
+            if(day < 1) day = 1;
+
+            // Day 1: 0.47x 倍率, Day 15: 1.5x 倍率
+            let dayMult = 0.4 + (day / CONST.MAX_DAYS) * 1.1; 
+            if(this.baseData.type === 'boss') dayMult += 0.2;
+            if(this.baseData.type === 'elite') dayMult += 0.1;
+
+            this.maxHp=Math.max(1, Math.floor(this.baseData.hp * dayMult))+(this.customStats.hp||0); 
+            this.atk=Math.max(1, Math.floor(this.baseData.atk * dayMult))+(this.customStats.atk||0); 
+            this.def=Math.max(0, Math.floor(this.baseData.def * dayMult))+(this.customStats.def||0); 
+        }
+        this.baseTaunt=this.baseData.taunt||100; 
+    }
+
+    applyUpgrade(t) { this.fragments-=this.level; this.level++; if(t==='hp')this.customStats.hp+=30; else if(t==='atk')this.customStats.atk+=10; else if(t==='def')this.customStats.def+=5; let o=this.maxHp; this.updateStats(); this.hp+=this.maxHp-o; this.hp=Math.min(this.maxHp,this.hp+Math.floor(this.maxHp*0.2)); if(this.isTombstone){this.isTombstone=false;this.isDead=false;} }
+    resetCombat() { this.vessel={elem:'none',stacks:0,hitThisTurn:false}; this.buffs={defend:false,defendBonus:false,vulnerable:0,poison:0,shield:0,stun:0,freeze:0,noHeal:0,tempTaunt:0,tianji:0}; this.c={}; this.custom={}; this.acted=false; this.intentTarget=-1; this.nextSkillIdx=0; this.actCount=0; this.stanceSilent=false; this.hooksDisabled=false; }
+    serialize() { if(this.isEmpty) return {empty:true}; return {id:this.id,isPlayer:this.isPlayer,level:this.level,fragments:this.fragments,actCount:0,customStats:{...this.customStats},hp:this.hp,isDead:this.isDead,isTombstone:this.isTombstone,isBlackHole:this.isBlackHole,isRigid:this.isRigid,stanceSilent:this.stanceSilent}; }
+    static deserialize(d, isP) { if(!d||d.empty) return new Entity(null,true,true); return new Entity({id:d.id}, isP, false, d); }
+    getBuffHtml() { if(this.isEmpty||this.isTombstone||this.isBlackHole)return ''; let h=''; if(this.buffs.shield>0)h+=`<span class="buff-icon" style="color:#fff;">🛡️${this.buffs.shield}</span>`; if(this.buffs.poison>0)h+=`<span class="buff-icon" style="color:var(--ele-mu);border-color:var(--ele-mu);">☠️${this.buffs.poison}</span>`; if(this.buffs.vulnerable>0)h+=`<span class="buff-icon" style="color:#f44;border-color:#f44;">🩸${this.buffs.vulnerable}</span>`; if(this.buffs.defend)h+=`<span class="buff-icon" style="color:#aaa;border-color:#aaa;">🔰</span>`; if(this.buffs.stun>0||this.buffs.freeze>0)h+=`<span class="buff-icon" style="color:var(--ele-tu);border-color:var(--ele-tu);">😵</span>`; if(this.buffs.tianji>0)h+=`<span class="buff-icon" style="color:#2196f3;border-color:#2196f3;">机${this.buffs.tianji}</span>`; return h?`<div class="buff-bar">${h}</div>`:`<div class="buff-bar" style="min-height:0;"></div>`; }
+}
+
+const UI = {
+    switchScreen(id) { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); let t=document.getElementById(id); if(t)t.classList.add('active'); if(TooltipSys.hide)TooltipSys.hide(); let pb=document.getElementById('btn-global-pause'); if(pb)pb.style.display=['view-map','view-camp','view-battle','view-reward'].includes(id)?'block':'none'; },
+    floatGlobal(txt, c) { let f=document.createElement('div'); f.className='float-text'; f.style.color=c; f.innerText=txt; f.style.left='50%'; f.style.marginLeft='-150px'; f.style.width='300px'; f.style.textAlign='center'; f.style.top='30%'; f.style.zIndex=999999; document.getElementById('app').appendChild(f); setTimeout(()=>f.remove(),1200); },
+    showModal(id) { let m=document.getElementById(id); if(m)m.style.display='flex'; }, hideModal(id) { let m=document.getElementById(id); if(m)m.style.display='none'; }
+};
+
+const PauseSys = { show(){UI.showModal('modal-pause');document.getElementById('btn-global-pause').style.display='none';}, resume(){UI.hideModal('modal-pause');let a=document.querySelector('.screen.active');if(a&&['view-map','view-camp','view-battle','view-reward'].includes(a.id))document.getElementById('btn-global-pause').style.display='block';}, retryNode(){if(!RunSys.combatBackup)return alert("不在战局内。");if(confirm("将回到本场战斗刚开始，重新排兵布阵防死锁！")){this.resume();AQ.clear();document.querySelectorAll('.float-text').forEach(e=>e.remove());setTimeout(()=>{RunSys.restoreCombatBackup();CombatSys.start(DB.MapNodes[RunSys.day-1]);},50);}}, quitToMenu(){UI.hideModal('modal-pause');AQ.clear();document.querySelectorAll('.float-text').forEach(e=>e.remove());setTimeout(()=>{RunSys.saveRun();App.updateMenuUI();UI.switchScreen('view-menu');},50);} };
+const CodexSys = { open(){UI.switchScreen('view-codex');this.switchTab('hero');}, switchTab(t){let l=document.getElementById('codex-list');l.innerHTML='';let p=t==='hero'?DB.HeroPool:DB.Enemies;p.forEach(d=>{let el=document.createElement('div');el.className='codex-item';let c=t==='hero'?CONST.COLOR[d.el]:(d.type==='boss'?'#f44':'#aaa');el.innerHTML=`<div style="width:25px;height:25px;display:flex;align-items:center;justify-content:center;">${t==='hero'?Art.getHero(d.el):Art.getEnemy(d.type)}</div><span style="color:${c};font-weight:bold;">${d.name}</span>`;el.onclick=()=>{document.querySelectorAll('.codex-item').forEach(e=>e.classList.remove('active'));el.classList.add('active');this.showDetail(d,t==='hero');};l.appendChild(el);});if(p.length>0)l.firstChild.click();}, showDetail(d, isH){let dt=document.getElementById('codex-detail'),c=isH?CONST.COLOR[d.el]:(d.type==='boss'?'#f44':'#aaa');let h=`<div style="display:flex;gap:30px;margin-bottom:20px;"><div style="width:120px;height:120px;padding:10px;background:rgba(0,0,0,0.5);border:1px solid #333;border-radius:8px;">${isH?Art.getHero(d.el):Art.getEnemy(d.type)}</div><div><h1 style="color:${c};margin:0 0 10px 0;font-size:40px;">${d.name}</h1><div style="color:#aaa;display:flex;gap:20px;font-size:16px;"><span>❤️ 生命基数: ${d.hp}</span><span>🗡️ 攻击基数: ${d.atk}</span><span>🛡️ 防御基数: ${d.def}</span></div></div></div><div style="background:rgba(255,255,255,0.05);padding:15px;border-left:3px solid ${c};color:#ddd;font-size:14px;line-height:1.6;margin-bottom:20px;font-style:italic;">"${d.lore}"</div><h3 style="color:var(--bronze-light);border-bottom:1px solid #444;padding-bottom:5px;">机制天赋防线</h3><div style="color:#ccc;font-size:14px;margin-bottom:20px;line-height:1.5;">${d.passDesc}</div><h3 style="color:var(--bronze-light);border-bottom:1px solid #444;padding-bottom:5px;">四维流派招式</h3>`;(d.skills||[]).forEach((sk,i)=>{let ct=isH?`<span style="color:var(--ele-jin);border:1px solid var(--ele-jin);padding:2px 4px;border-radius:3px;font-size:11px;margin-left:10px;">耗 ${sk.cost}火</span>`:'';let ut=sk.isUlt?`<span style="color:#ffcc00;border:1px solid #ffcc00;padding:2px 4px;border-radius:3px;font-size:11px;margin-left:10px;">绝技(${sk.reqAct}韵)</span>`:`<span style="color:#aaa;border:1px solid #aaa;padding:2px 4px;border-radius:3px;font-size:11px;margin-left:10px;">${i===0?'普攻':'战技'}</span>`;h+=`<div style="margin-bottom:15px;background:#111;padding:10px;border-radius:4px;border-left:2px solid ${sk.isUlt?'#ffcc00':c};"><div style="font-weight:bold;color:${sk.isUlt?'#ffcc00':c};font-size:16px;margin-bottom:5px;">${sk.name} ${ut} ${ct}</div><div style="color:#aaa;font-size:13px;line-height:1.5;">${sk.type==='aoe'?'群体影响 / ':'单体目标 / '}倍率乘区: ${sk.mult}<br/>${sk.desc||''}</div></div>`;});dt.innerHTML=h;} };
+const MetaSys = { render(){let e=document.getElementById('ui-yinde');if(e)e.innerText=SaveSys.data.yinde;let l=!!SaveSys.data.activeRun;document.getElementById('meta-lock-warn').style.display=l?'block':'none';let g=document.getElementById('ui-meta-grid');g.innerHTML='';DB.MetaUpgrades.forEach(u=>{let lv=SaveSys.data.upgrades[u.id]||0,mx=lv>=u.max;g.innerHTML+=`<div style="background:rgba(0,0,0,0.6);border:1px solid #444;padding:15px;"><h3 style="color:var(--bronze);margin:0 0 5px 0;">${u.name}</h3><div style="font-size:13px;color:#aaa;margin-bottom:10px;">${u.desc}</div><div style="display:flex;justify-content:space-between;"><span style="color:var(--ele-shui);">Lv: ${lv}/${u.max}</span><button class="btn" style="padding:4px 10px;" ${mx||SaveSys.data.yinde<u.cost||l?'disabled':''} onclick="MetaSys.buy('${u.id}',${u.cost})">${mx?'满':'参悟('+u.cost+')'}</button></div></div>`;});}, buy(id,c){if(SaveSys.data.yinde>=c&&!SaveSys.data.activeRun){SaveSys.data.yinde-=c;SaveSys.data.upgrades[id]=(SaveSys.data.upgrades[id]||0)+1;SaveSys.save();this.render();UI.floatGlobal("法则升华","#2196f3");}} };
+const TooltipSys = { el:null, init(){this.el=document.getElementById('tooltip');document.addEventListener('mousemove',e=>{if(this.el.style.display==='block'){let x=e.pageX+15,y=e.pageY+15;if(x+360>window.innerWidth)x=e.pageX-370;if(y+this.el.offsetHeight>window.innerHeight)y=window.innerHeight-this.el.offsetHeight-15;this.el.style.left=x+'px';this.el.style.top=y+'px';}});document.addEventListener('mouseover',e=>{if(!e.target||typeof e.target.closest!=='function')return;let t=e.target.closest('[data-tt]');if(!t){this.hide();return;}let ty=t.dataset.tt;if(ty==='entity')this.showE(t.dataset.uid,t.dataset.isPlayer==='true');else if(ty==='skill')this.showS(t.dataset.uid,parseInt(t.dataset.sidx));else if(ty==='text')this.showT(t.dataset.title,t.dataset.desc,t.dataset.color||'#fff');this.el.style.display='block';});document.addEventListener('mouseout',e=>{if(!e.relatedTarget||typeof e.relatedTarget.closest!=='function'||!e.relatedTarget.closest('[data-tt]'))this.hide();});}, hide(){if(this.el)this.el.style.display='none';}, showT(t,d,c='#fff'){this.el.innerHTML=`<div class="tt-title" style="color:${c}">${t}</div><div style="color:#ddd;margin-top:5px;line-height:1.5;">${d}</div>`;}, showE(id,ip){let es=CombatSys.state?CombatSys.state.enemies:[];let en=ip?[...(RunSys.party||[]),...(RunSys.bench||[])].find(x=>x&&x.uid===id):es.find(x=>x&&x.uid===id);if(!en||en.isEmpty)return;let aA=en.isPlayer?en.atk:Math.floor(en.atk*(1+0.2*((CombatSys.state&&CombatSys.state.enrage)||0)));let h=`<div class="tt-title" style="color:${CONST.COLOR[en.elem]||'#f44'}">${en.name} <span style="font-size:12px;color:#aaa;float:right;">Lv.${en.level}</span></div><div class="tt-stat"><span>❤️ 生命:</span><span>${en.hp}/${en.maxHp}</span></div><div class="tt-stat"><span>🗡️ 攻击:</span><span style="color:#f55;">${aA}</span></div><div class="tt-stat"><span>🛡️ 防御:</span><span style="color:#5f5;">${en.def}</span></div><div style="color:#aaa;margin-top:8px;font-size:12px;border-top:1px dashed #444;padding-top:4px;"><strong>【机制锁】</strong><br>${en.baseData.passDesc}</div>`;(en.skills||[]).forEach((s,i)=>{h+=`<div style="font-size:11px;color:#ddd;margin-top:2px;">- <span style="color:${s.isUlt?'#ffcc00':'#ccc'};">[${s.isUlt?'绝技':i===0?'普攻':'战技'}] ${s.name}</span></div>`;});this.el.innerHTML=h;}, showS(id,si){let e=RunSys.party.find(x=>x&&x.uid===id);if(!e)return;let sk=e.skills[si];let eD=Math.floor(e.atk*sk.mult*(1.0+(SaveSys.data.upgrades.dmg||0)*0.1)*(100/115));let h=`<div class="tt-title" style="color:${sk.isUlt?'#ffcc00':'var(--ele-jin)'};">${sk.isUlt?'[大招] ':''}${sk.name}</div><div style="color:#ddd;margin-bottom:8px;line-height:1.4;">${sk.desc}</div><div style="border-top:1px dashed #555;padding-top:8px;">`;if(sk.type==='heal_team')h+=`<div style="font-size:13px;">【全息演算】预计群回 <span style="color:#4caf50;font-weight:bold;">${eD}</span> HP</div>`;else if(sk.type==='shield_team')h+=`<div style="font-size:13px;">【全息演算】预计群加 <span style="color:#fff;font-weight:bold;">${eD}</span> 盾</div>`;else if(sk.mult>0)h+=`<div style="font-size:13px;">【全息演算】预计直伤 <span style="color:#f44;font-weight:bold;">${eD}</span> 点<br><span style="color:#888;font-size:11px;">(零甲预测，最终受死门生克修正)</span></div>`;h+=`</div>`;if(sk.isUlt){let f=(e.actCount||0)>=sk.reqAct;h+=`<div style="margin-top:10px;text-align:center;padding:4px;border:1px solid ${f?'#ffcc00':'#f44'};color:${f?'#ffcc00':'#f44'};border-radius:4px;background:rgba(0,0,0,0.5);">灵韵槽: ${e.actCount||0}/${sk.reqAct}</div>`;}this.el.innerHTML=h;} };
+
+const RunSys = {
+    day:0, money:0, party:[], bench:[], items:[], runSeed:0, combatBackup:null,
+
+    // 【核心修复防线】: 废除坑人的随机孤儿开局，发放铁三角，且强制进入营地准备
+    start(){
+        if(SaveSys.data.activeRun&&!confirm("开启新轮回将覆盖当前进度？"))return;
+
+        this.day=0; 
+        this.money=100+(SaveSys.data.upgrades.money||0)*20;
+        this.runSeed=Math.floor(Math.random()*99999);
+        this.items=[];
+
+        // 免费发一套 "战法牧" 铁三角阵容
+        let t1 = DB.HeroPool.find(h=>h.id==='h_t1') || DB.HeroPool[0]; // 守墓活尸 (土系主坦)
+        let j1 = DB.HeroPool.find(h=>h.id==='h_j1') || DB.HeroPool[1]; // 千机剑匣 (金系输出)
+        let s1 = DB.HeroPool.find(h=>h.id==='h_s1') || DB.HeroPool[2]; // 引血莲童 (水系奶妈)
+
+        // 0号死门固定给土系坦克扛伤，1和2号生门放输出和辅助
+        this.party=[
+            new Entity(t1,true),
+            new Entity(j1,true),
+            new Entity(s1,true),
+            new Entity(null,true,true),
+            new Entity(null,true,true)
+        ];
+        this.bench=Array(5).fill(0).map(()=>new Entity(null,true,true));
+
+        CampSys.draftHeroes=[];CampSys.shopItems=[];
+        this.saveRun();
+
+        // 强制进入义庄排兵布阵，而不是直接跳图挨揍
+        CampSys.enter();
+        setTimeout(() => UI.floatGlobal("【开局】请招募同名升星，并布置好阵型！", "#e6c229"), 800);
+    },
+
+    continueRun(){let d=SaveSys.data.activeRun;if(!d)return;try{this.day=d.day!==undefined?d.day:1;this.money=d.money||0;this.runSeed=d.runSeed||0;this.items=d.items||[];this.party=(d.party||[]).map(x=>Entity.deserialize(x,true));this.bench=(d.bench||[]).map(x=>Entity.deserialize(x,true));CampSys.draftHeroes=(d.draftHeroes||[]).map(id=>DB.HeroPool.find(x=>x.id===id)||null);CampSys.shopItems=(d.shopItems||[]).map(id=>DB.Items.find(x=>x.id===id)).filter(x=>x);if(this.day===0) CampSys.enter(); else this.showMap();}catch(e){SaveSys.data.activeRun=null;SaveSys.save();App.updateMenuUI();alert("档案损坏重置。");}},
+    abandonRun(){if(confirm("放弃本局并结算阴德？")){SaveSys.data.activeRun=null;SaveSys.save();App.updateMenuUI();}},
+    saveRun(){SaveSys.data.activeRun={day:this.day,money:this.money,runSeed:this.runSeed,items:this.items,draftHeroes:CampSys.draftHeroes.map(h=>h?h.id:null),shopItems:CampSys.shopItems.map(it=>it?it.id:null),party:this.party.map(x=>x.serialize()),bench:this.bench.map(x=>x.serialize())};SaveSys.save();App.updateMenuUI();},
+    makeCombatBackup(){this.combatBackup=JSON.stringify({party:this.party.map(x=>x.serialize()),bench:this.bench.map(x=>x.serialize()),money:this.money,items:this.items});},
+    restoreCombatBackup(){if(this.combatBackup){let s=JSON.parse(this.combatBackup);this.party=s.party.map(x=>Entity.deserialize(x,true));this.bench=s.bench.map(x=>Entity.deserialize(x,true));this.money=s.money;this.items=s.items||[];}},
+    showMap(){
+        if(this.day === 0) { CampSys.enter(); return; }
+        document.getElementById('ui-map-money').innerText=this.money;let t=document.getElementById('ui-map-track');t.innerHTML='';
+        DB.MapNodes.forEach((n,i)=>{
+            let cls=i<(this.day-1)?'cleared':(i===(this.day-1)?'active':''),ic=n.isElite?(i===DB.MapNodes.length-1?'👑':'💀'):'⚔️';
+            t.innerHTML+=`<div class="map-node ${cls}">${ic}<div style="position:absolute;bottom:-25px;font-size:12px;white-space:nowrap;color:#aaa;font-weight:bold;">Day ${i+1}</div></div>`;
+            if(i<DB.MapNodes.length-1)t.innerHTML+=`<div class="map-line ${i<(this.day-1)?'cleared':''}"></div>`;
+        });
+        UI.switchScreen('view-map');
+    },
+    enterNode(){this.makeCombatBackup();this.saveRun();CombatSys.start(DB.MapNodes[this.day-1]);},
+    onCombatEnd(isW){this.combatBackup=null;if(!isW){this.endGame(false);return;}let n=DB.MapNodes[this.day-1],earn=Math.floor(RNG.randi(n.gold[0],n.gold[1])*(1.0+(SaveSys.data.upgrades.money||0)*0.2));this.money+=earn;document.getElementById('reward-gold').innerText=`+${earn}`;UI.switchScreen('view-reward');},
+    finishReward(){if(this.day>=DB.MapNodes.length)this.endGame(true);else CampSys.enter();},
+    endGame(isW){let g=isW?1500:this.day*60;SaveSys.data.yinde+=g;SaveSys.data.activeRun=null;SaveSys.save();App.updateMenuUI();document.getElementById('ui-end-title').innerText=isW?"破除天道":"命殒黄泉";document.getElementById('ui-end-title').style.color=isW?"var(--bronze)":"var(--death-gate)";document.getElementById('ui-end-desc').innerHTML=`推演止步第 ${this.day} 日。<br><br>凝结阴德：<span style="color:var(--ele-shui);font-weight:bold;">+${g} 魂</span>`;UI.switchScreen('view-end');}
+};
+
+const CampSys = {
+    draftHeroes:[], shopItems:[], selSlot:null, draftSel:-1, pUpgEnt:null,
+    enter(){if(!this.draftHeroes.length)this.genDraft();if(!this.shopItems.length){let pl=[...DB.Items].sort(()=>0.5-Math.random());this.shopItems=pl.slice(0,3);}this.selSlot=null;this.draftSel=-1;this.render();UI.switchScreen('view-camp');this.saveCamp();},
+    genDraft(){this.draftHeroes=[];for(let i=0;i<3;i++)this.draftHeroes.push(DB.HeroPool[Math.floor(Math.random()*DB.HeroPool.length)]);},
+    refreshDraft(){if(RunSys.money>=20){RunSys.money-=20;this.draftSel=-1;this.genDraft();this.render();this.saveCamp();}},
+    clkSlot(ty,i){
+        if(this.draftSel!==-1){let h=this.draftHeroes[this.draftSel];if(!h)return;if(RunSys.money>=h.cost){RunSys.money-=h.cost;let nE=new Entity(h,true),tA=ty==='party'?RunSys.party:RunSys.bench;if(!tA[i].isEmpty){let eI=RunSys.bench.findIndex(x=>x.isEmpty);if(eI!==-1)RunSys.bench[eI]=tA[i];}tA[i]=nE;this.draftHeroes[this.draftSel]=null;this.draftSel=-1;this.render();this.saveCamp();}return;}
+        let cur={type:ty,idx:i};if(!this.selSlot){this.selSlot=cur;this.render();}else{if(this.selSlot.type===cur.type&&this.selSlot.idx===cur.idx){this.selSlot=null;this.render();return;}let aT=this.selSlot.type,aI=this.selSlot.idx,vA=aT==='party'?RunSys.party[aI]:RunSys.bench[aI],vB=ty==='party'?RunSys.party[i]:RunSys.bench[i];if(aT==='party')RunSys.party[aI]=vB;else RunSys.bench[aI]=vB;if(ty==='party')RunSys.party[i]=vA;else RunSys.bench[i]=vA;this.selSlot=null;this.render();this.saveCamp();}
+    },
+    buyDraftHero(i){let h=this.draftHeroes[i];if(!h||RunSys.money<h.cost)return;let ex=[...RunSys.party,...RunSys.bench].find(e=>e&&!e.isEmpty&&e.id===h.id);if(ex){RunSys.money-=h.cost;ex.fragments++;if(ex.fragments>=ex.level){this.pUpgEnt=ex;document.getElementById('upg-hero-name').innerText=ex.name;let ls=document.getElementById('upg-lv');if(ls)ls.innerText=ex.level+1;UI.showModal('modal-upgrade');}else UI.floatGlobal(`获得 ${ex.name} 碎片 ${ex.fragments}/${ex.level}`,"#fff");this.draftHeroes[i]=null;this.render();this.saveCamp();}else{this.draftSel=this.draftSel===i?-1:i;this.selSlot=null;if(this.draftSel!==-1)UI.floatGlobal("👉点击左侧槽位部署进阵","#e6c229");this.render();}},
+    buyItem(i){let it=this.shopItems[i];if(!it)return;if(RunSys.money>=it.cost){RunSys.money-=it.cost;RunSys.items.push(it.id);this.shopItems.splice(i,1);UI.floatGlobal("收入战术行囊","#2196f3");this.render();this.saveCamp();}},
+    act(ty,aTy,i){let p=aTy==='party'?RunSys.party[i]:RunSys.bench[i];if(!p)return;if(ty==='heal'&&RunSys.money>=20){RunSys.money-=20;p.hp=Math.min(p.maxHp,p.hp+Math.floor(p.maxHp*0.4));UI.floatGlobal("气血修补","#4caf50");}if(ty==='revive'&&RunSys.money>=50){RunSys.money-=50;p.isTombstone=false;p.isBlackHole=false;p.isRigid=false;p.isDead=false;p.hp=Math.floor(p.maxHp*0.5);UI.floatGlobal("招魂复苏","#2196f3");}this.render();this.saveCamp();},
+    applyUpgrade(ty){if(this.pUpgEnt){this.pUpgEnt.applyUpgrade(ty);UI.floatGlobal(`命格突破 Lv.${this.pUpgEnt.level}`,"#e6c229");this.pUpgEnt=null;UI.hideModal('modal-upgrade');this.render();this.saveCamp();}},
+    saveCamp(){RunSys.saveRun();},
+    renderGrid(arr,ts,dId){let g=document.getElementById(dId);if(!g)return;g.innerHTML='';arr.forEach((p,i)=>{if(!p)return;let iS=this.selSlot&&this.selSlot.type===ts&&this.selSlot.idx===i;if(p.isEmpty)g.innerHTML+=`<div class="camp-hero-card empty-slot ${iS?'selected-swap':''}" onclick="CampSys.clkSlot('${ts}',${i})">空阵眼</div>`;else{let sL=p.level||1;let aH=p.isTombstone||p.isBlackHole?`<button class="btn" style="padding:2px 8px;font-size:11px;border-color:var(--ele-shui);color:var(--ele-shui);width:100%;margin-top:5px;" onclick="event.stopPropagation();CampSys.act('revive','${ts}',${i})" ${RunSys.money<50?'disabled':''}>招魂(50钞)</button>`:`<button class="btn" style="padding:2px 8px;font-size:11px;border-color:var(--ele-mu);color:var(--ele-mu);width:100%;margin-top:5px;" onclick="event.stopPropagation();CampSys.act('heal','${ts}',${i})" ${RunSys.money<20||p.hp===p.maxHp?'disabled':''}>修补(20钞)</button>`;let nS=p.isBlackHole?'深渊黑洞':(p.isTombstone?'墓碑':p.name);g.innerHTML+=`<div class="camp-hero-card ${p.isBlackHole?'blackhole':(p.isTombstone?'tombstone':'')} ${iS?'selected-swap':''}" onclick="CampSys.clkSlot('${ts}',${i})" data-tt="entity" data-uid="${p.uid}" data-is-player="true"><div style="position:absolute;top:-8px;left:-8px;background:var(--bronze);color:#000;font-weight:bold;width:24px;height:24px;border-radius:50%;display:flex;justify-content:center;align-items:center;border:2px solid #000;z-index:5;font-size:11px;">Lv.${sL}</div><div style="font-weight:bold;color:${CONST.COLOR[p.elem]||'#fff'};font-size:13px;margin-bottom:5px;pointer-events:none;">${nS}</div><div class="art-container" style="transform:scale(0.5);height:45px;pointer-events:none;filter:${p.isBlackHole?'invert(1)':''};">${Art.getHero(p.elem)}</div><div style="width:100%;pointer-events:none;"><div class="hp-bar-bg"><div class="hp-bar-fill" style="width:${(p.hp/p.maxHp)*100}%"></div></div><div style="font-size:10px;color:#aaa;display:flex;justify-content:space-between;"><span>HP:${p.hp}</span><span>ATK:${p.atk}</span></div></div><div style="width:100%;pointer-events:none;"><div style="width:100%;height:5px;background:#222;border-radius:3px;overflow:hidden;border:1px solid #000;margin-top:2px;"><div style="height:100%;background:var(--ele-jin);width:${(p.fragments/sL)*100}%"></div></div><div style="font-size:10px;color:#aaa;text-align:center;margin-top:2px;">碎片: ${p.fragments||0}/${sL}</div></div><div style="width:100%;z-index:10;position:relative;">${aH}</div></div>`;}});},
+    render(){document.getElementById('ui-camp-money').innerText=RunSys.money||0;this.renderGrid(RunSys.party,'party','ui-camp-active');this.renderGrid(RunSys.bench,'bench','ui-camp-bench');let dL=document.getElementById('ui-camp-draft-list');if(dL)dL.innerHTML='';(this.draftHeroes||[]).forEach((h,i)=>{if(!h){if(dL)dL.innerHTML+=`<div style="opacity:0.2;border:1px solid #555;padding:8px;margin-bottom:10px;text-align:center;">已售空</div>`;return;}let iD=[...RunSys.party,...RunSys.bench].some(p=>p&&!p.isEmpty&&p.id===h.id),bT=iD?'买碎片':(this.draftSel===i?'取消部署':'招募'),iS=this.draftSel===i;if(dL)dL.innerHTML+=`<div style="display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.6);border:1px solid ${iS?'var(--ele-shui)':'#555'};padding:8px;margin-bottom:10px;border-radius:6px;cursor:pointer;" onclick="CampSys.buyDraftHero(${i})"><div class="art-container" style="transform:scale(0.5);width:40px;height:50px;pointer-events:none;">${Art.getHero(h.el)}</div><div style="flex:1;pointer-events:none;"><div style="font-weight:bold;color:${CONST.COLOR[h.el]};font-size:15px;">${h.name}</div><div style="color:#aaa;font-size:11px;margin-top:2px;">${iD?'同名转碎片':'耗 '+h.cost+' 钞'}</div></div><button class="btn" style="border-color:${iS?'#fff':'var(--text-main)'};color:${iS?'#fff':'var(--text-main)'};font-size:13px;padding:4px 8px;" ${RunSys.money<h.cost?'disabled':''}>${bT}</button></div>`;});let sl=document.getElementById('ui-camp-shop-list');if(sl)sl.innerHTML=this.shopItems.map((it,i)=>it?`<div style="background:rgba(0,0,0,0.6);border:1px solid #555;padding:8px;margin-bottom:10px;border-radius:6px;cursor:pointer;" onclick="CampSys.buyItem(${i})" data-tt="text" data-title="🎒 ${it.name}" data-desc="${it.desc}" data-color="var(--ele-shui)"><div><strong style="color:var(--ele-shui);font-size:14px;">${it.name}</strong></div><div style="font-size:11px;color:#aaa;margin:4px 0;">${it.desc}</div><button class="btn" style="width:100%;border-color:var(--ele-shui);color:var(--ele-shui);font-size:12px;padding:4px;" ${RunSys.money<it.cost?'disabled':''}>${it.cost}钞</button></div>`:'').join('')||'<div style="color:#666;text-align:center;padding:10px;">黑市被洗劫一空</div>';let iv=document.getElementById('ui-camp-inventory');if(iv)iv.innerText=(RunSys.items||[]).map(id=>DB.Items.find(x=>x.id===id)).filter(x=>x).map(x=>x.name).join(' | ')||'空';},
+    leave(){
+        if(this.draftSel!==-1||this.selSlot)return alert("请先完成招募部署或取消选定！");
+        if(!RunSys.party.some(p=>p&&!p.isEmpty&&!p.isTombstone&&!p.isBlackHole))return alert("出战命盘绝不可全空！");
+        RunSys.day++;
+        this.shopItems=[];
+        this.draftHeroes=[];
+        RunSys.saveRun();
+        RunSys.showMap();
+    }
+};
+
+const AQ = {
+    q:[], isR:false, id:0,
+    add(fn){this.q.push(fn);if(!this.isR)this.run();}, addFirst(fn){this.q.unshift(fn);if(!this.isR)this.run();}, clear(){this.q=[];this.id++;},
+    async run(){if(this.isR)return;this.isR=true;let cI=this.id;try{CombatSys.ui.render();}catch(e){}while(this.q.length>0){if(this.id!==cI)break;let fn=this.q.shift();try{await fn();}catch(e){console.error("AQ Exception:", e);}if(this.id!==cI)break;try{CombatSys.ui.render();}catch(e){}await new Promise(r=>setTimeout(r,300));}this.isR=false;try{CombatSys.ui.render();}catch(e){}if(this.id===cI&&CombatSys.state&&document.getElementById('view-battle').classList.contains('active')){CombatSys.chkEnd();}}
+};
+
+const CombatSys = {
+    state: null,
+
+    isHooksDisabled(e) { 
+        if(!e) return true; 
+        let disabled = (e.buffs && (e.buffs.stun>0 || e.buffs.freeze>0)) || e.stanceSilent || e.isRigid;
+        e.hooksDisabled = disabled; 
+        return disabled; 
+    },
+
+    start(node){ 
+        RNG.setSeed(RunSys.runSeed+RunSys.day*100); let sa=8+(SaveSys.data.upgrades.ap_max||0), eArr=node.enemies.map(eid=>new Entity({id:eid},false)); this.state={turn:1,phase:0,ap:Math.min(10,sa),maxAp:10,ash:0,enrage:0,selH:-1,selS:-1,preRot:0,enemies:eArr,healBanned:false}; let hA=document.getElementById('hero-container'); hA.innerHTML=''; RunSys.party.forEach((h,i)=>{if(!h||h.isEmpty||h.isTombstone||h.isBlackHole)return;h.resetCombat();h.pos=i;let e=document.createElement('div');e.id=h.uid;hA.appendChild(e);}); document.getElementById('ui-battle-title').innerText=node.title.replace(/^Day \d+\s*/,''); document.getElementById('log-box').innerHTML=''; UI.switchScreen('view-battle'); this.ui.log("天地冲煞阵法展开。","#b38b4d"); this.trig('onCombatStart'); this.loopStart(); 
+
+        // 动态注入友军瞄准光圈的样式
+        if(!document.getElementById('qm-injected-style')){
+            let s = document.createElement('style'); s.id = 'qm-injected-style';
+            s.innerHTML = `.hero-slot.targetable { animation: targetGlow 1.5s infinite; border-color: var(--ele-shui); box-shadow: 0 0 15px var(--ele-shui); }`;
+            document.head.appendChild(s);
+        }
+    },
+
+    trig(n, a1=null, a2=null, a3=null, a4=null, a5=null){ 
+        if(!this.state)return; 
+        [...RunSys.party,...this.state.enemies].filter(e=>e&&!e.isEmpty&&!e.isDead).forEach(e=>{ 
+            if(!this.isHooksDisabled(e) && e.baseData && e.baseData.hooks && e.baseData.hooks[n]) e.baseData.hooks[n](e,a1,a2,a3,a4,a5);
+        }); 
+    },
+
+    calcDmg(a,d,m,iT,iD,iC,sy,iP){ let meta = iP ? (SaveSys.data.upgrades.atk||0)*0.05 : 0; let b=a*m*(1+meta), dr=iT?1.0:(100/(100+d)); return Math.max(1,Math.floor(b*dr*(iD?2.0:1.0)*(iC?1.5:1.0)*sy)); },
+
+    heal(t, am){ if(!t) { RunSys.party.forEach(p=>{if(p&&!p.isEmpty&&!p.isDead&&!p.isTombstone&&!p.isBlackHole)this.heal(p,am);}); return; } if(t.isDead||t.isEmpty||t.isTombstone||t.isBlackHole)return; am = Math.floor(am); if(isNaN(am) || am < 1) return; if(this.state.healBanned||t.buffs.noHeal>0){t.buffs.shield+=am;this.ui.float(t.uid,`转盾+${am}`,'#fff');}else{t.hp=Math.min(t.maxHp,t.hp+am);this.ui.float(t.uid,`+${am}`,'#4caf50');} },
+
+    applyDmg(t, am, iT, atk=null, opts={}){
+        opts = Object.assign({depth:0, unreflectable:false, tags:[]}, opts || {});
+        if(opts.depth >= 3) return 0;
+        if(!t||t.isDead||t.isEmpty)return 0;
+
+        let disabled = this.isHooksDisabled(t);
+
+        if(t.isBlackHole){ 
+            if(!opts.unreflectable&&atk&&!atk.isPlayer){
+                this.ui.log("刚体死门触发空间折射溅射！","#a0f"); 
+                RunSys.party.forEach((p,i)=>{if(i>0&&p&&!p.isEmpty&&!p.isDead&&!p.isBlackHole&&!p.isTombstone)this.applyDmg(p,Math.floor(am*0.5),true,t,{depth:opts.depth+1,unreflectable:true});});
+            } return 0; 
+        }
+        if(t.isTombstone&&!opts.tags.includes('BlackHoleKill'))return 0;
+
+        if(!opts.tags.includes('Absolute_Karma')){
+            if(!disabled&&t.baseData&&t.baseData.hooks&&t.baseData.hooks.onHitDmgMod)am=t.baseData.hooks.onHitDmgMod(t,am)||am;
+            if(!iT&&t.buffs.defend)am*=0.85; if(!iT&&t.buffs.defendBonus)am*=0.9; if(!iT&&t.buffs.vulnerable>0)am*=1.3;
+            if(t.c.ref&&opts.unreflectable){t.c.ref=0;t.buffs.shield=0;this.ui.log("反弹熔断破盾","#aaa");return 0;}
+            if(!iT&&t.buffs.shield>0){let s=Math.min(am,t.buffs.shield); t.buffs.shield-=s; am-=s;}
+        }
+
+        am = Math.floor(am); if(isNaN(am) || am < 1) am = 1; 
+        t.hp-=am; if(!iT&&am>0)t.vessel.hitThisTurn=true;
+
+        if(!opts.tags.includes('Absolute_Karma')&&am>0&&t.baseData&&t.baseData.hooks&&t.baseData.hooks.onHit&&!disabled) t.baseData.hooks.onHit(t,atk,am,opts);
+        this.trig('onHitAlly',t,atk,opts.depth,am,opts.tags);
+
+        if(t.c.ref&&atk&&!opts.unreflectable&&!iT&&!opts.tags.includes('Absolute_Karma')){ 
+            t.c.ref=0; t.buffs.shield=0; 
+            AQ.addFirst(async()=>{this.applyDmg(atk,am,true,t,{depth:opts.depth+1,unreflectable:true});this.ui.float(atk.uid,"反弹","#f00");}); 
+        }
+        if(t.hp<=0){
+            t.hp=0; t.isDead=true;
+            if(t.isPlayer){
+                if(opts.tags.includes('BlackHoleKill')||opts.tags.includes('Absolute_Karma')){t.isBlackHole=true;t.isRigid=true;t.isDead=false;t.isTombstone=false;this.ui.log(`[因果律] ${t.name}塌缩为深渊黑洞刚体！`,'#a0f');}
+                else{t.isTombstone=true;t.isDead=false;t.isBlackHole=false;this.ui.log(`[阵亡] ${t.name}化作墓碑。`,'#f00');}
+            }
+            this.trig('onDeathAlly',t); if(!disabled&&t.baseData&&t.baseData.hooks&&t.baseData.hooks.onDeath)t.baseData.hooks.onDeath(t,opts);
+        }
+        return am;
+    },
+
+    applyMks(t, el, st, atk, opts={}){
+        opts = Object.assign({depth:0, tags:[]}, opts || {});
+        if(opts.depth >= 3) return false;
+        if(el==='none'||!t||t.isDead||t.isEmpty||t.isTombstone||t.isBlackHole||t.c.wImm) return false;
+
+        let v=t.vessel; if(v.elem==='none'){v.elem=el; v.stacks=st; this.ui.float(t.uid,"种煞",CONST.COLOR[el]); return false;}
+        else if(v.elem===el){ 
+            v.stacks+=st; 
+            if(v.stacks>=4){ 
+                v.elem='none'; v.stacks=0; 
+                let d1=Math.min(1500,t.maxHp*0.25); 
+                this.applyDmg(t,d1,true,atk,{depth:opts.depth,tags:['Absolute_Karma']}); 
+                this.ui.float(t.uid,"破法直击","#f00"); 
+                let dr=Math.floor((atk?atk.maxHp:t.maxHp)*1.5); 
+                if(atk&&atk.custom&&atk.custom.transferKarma){ 
+                    let dg=RunSys.party[0]; 
+                    if(dg&&(dg.isBlackHole||dg.isTombstone||dg.isEmpty)){ 
+                        this.ui.log("死门死锁，转嫁失败判官遭天罚湮灭！","#a0f"); 
+                        this.applyDmg(atk,9999,true,null,{depth:opts.depth,tags:['Absolute_Karma']}); 
+                        RunSys.party.forEach(p=>{if(p&&!p.isEmpty&&!p.isDead&&!p.isBlackHole)this.applyDmg(p,Math.floor(p.maxHp*0.5),true,null,{depth:opts.depth,tags:['Absolute_Karma']});}); 
+                    } else if(dg){ 
+                        this.applyDmg(dg,dr,true,atk,{depth:opts.depth,tags:['Absolute_Karma']}); 
+                        this.ui.float(dg.uid,"代受天罚","#f00"); 
+                    } 
+                } else if(atk){ 
+                    if(atk.id!=='e_h1'){ 
+                        this.applyDmg(atk,dr,true,null,{depth:opts.depth,tags:['Absolute_Karma']}); 
+                        this.ui.float(atk.uid,"天罚倒扣","#f00"); 
+                    } else { 
+                        this.ui.float(atk.uid,"火神免疫","#ff0"); 
+                    } 
+                } 
+                return 'overload'; 
+            } else {
+                this.ui.float(t.uid,`叠x${v.stacks}`,CONST.COLOR[el]); return false;
+            } 
+        }
+        else { 
+            let oS=v.stacks; v.elem='none'; v.stacks=0; 
+            return {syn:CONST.SYNERGY[`${v.elem}_${el}`]||1.0, stacks:oS}; 
+        }
+    },
+
+    async processHit(atk, t, sk, opts={}){
+        opts = Object.assign({depth:0, isDG:false, tags:[]}, opts || {});
+        if(opts.depth>=3||!t||t.isDead||t.isTombstone||t.isBlackHole)return; 
+        let iC=atk.tempCrit||false, sy=1.0, mR=false; atk.tempCrit=false;
+        let ctx = {attacker:atk, target:t, mult:sk.mult, isCrit:iC, isDG:opts.isDG, depth:opts.depth}; 
+
+        // 【核心修复】接入单次攻击乘区放大实装点
+        if(atk.c && atk.c.nextAmp){ ctx.mult *= atk.c.nextAmp; atk.c.nextAmp = null; }
+
+        this.trig('onHitCalc', ctx); iC = ctx.isCrit;
+
+        if(!t.isPlayer&&ctx.mult>0)mR=this.applyMks(t,atk.elem,1,atk,opts); 
+        if(mR==='overload')return; else if(mR&&typeof mR==='object'){sy=mR.syn; if(atk.elem==='jin')iC=true;}
+
+        let aAtk = atk.atk;
+        if(!atk.isPlayer && this.state) aAtk = Math.floor(atk.atk * (1 + 0.2 * this.state.enrage));
+
+        let dmg=this.applyDmg(t,this.calcDmg(aAtk,t.def,ctx.mult,false,opts.isDG,iC,sy,atk.isPlayer),false,atk,opts); 
+        if(dmg>0)this.ui.float(t.uid,`-${dmg}`,atk.isPlayer?'#fff':'#f00');
+
+        if(mR&&typeof mR==='object'){
+            let st=mR.stacks, inc=atk.elem; 
+            this.ui.shake(); this.ui.log(`[天地冲煞] 乘区 ${sy}`,CONST.COLOR[inc]); await new Promise(r=>setTimeout(r,300));
+            switch(inc){
+                case 'huo': this.state.enemies.forEach(e=>{if(!e.isDead){let d=this.applyDmg(e,Math.floor(st*45*sy*(atk.c.amp||1)),true,atk,{depth:opts.depth+1});this.ui.float(e.uid,`爆燃-${d}`,CONST.COLOR.huo);}}); break;
+                case 'shui': this.heal(null,Math.floor(st*40*sy)); if(st>=3&&opts.depth===0&&this.state.ap<this.state.maxAp){this.state.ap++;this.ui.float(atk.uid,"回火",CONST.COLOR.shui);} break;
+                case 'jin': t.buffs.vulnerable+=2; this.ui.float(t.uid,"易伤",CONST.COLOR.jin); break;
+                case 'mu': t.buffs.poison+=Math.floor(st*4*sy); this.ui.float(t.uid,"挂毒",CONST.COLOR.mu); break;
+                case 'tu': t.intentTarget=-1; t.buffs.stun=1; this.ui.float(t.uid,"镇压打断",CONST.COLOR.tu); this.trig('onInterrupt',atk,t); break;
+            } this.trig('onDetonate',atk,inc,opts.depth);
+        } this.trig('onGlobalDepth',opts.depth,atk,t);
+    },
+
+    loopStart() {
+        this.trig('onTurnStart'); RunSys.party.forEach((p,i)=>{if(p&&!p.isEmpty)p.pos=i;});
+        AQ.add(async()=>{ this.state.phase=1; let b=4+(SaveSys.data.upgrades.ap_regen||0); this.state.ap=Math.max(this.state.ap,b); this.state.ap=Math.min(this.state.maxAp,this.state.ap); let g=0; for(let i=1;i<=4;i++){let p=RunSys.party[i];if(p&&!p.isTombstone&&!p.isBlackHole&&!p.isEmpty){g++; if(p.id==='h_s2'&&!this.state.lastTurnDeath)g+=0.5;}} if(g>0){this.state.ash+=g; let cv=Math.floor(this.state.ash/CONST.ASH_REQ); if(cv>0){this.state.ash%=CONST.ASH_REQ; let aG=Math.min(this.state.maxAp-this.state.ap,cv); this.state.ap+=aG;}} });
+        AQ.add(async()=>{ this.state.phase=2; this.state.enemies.forEach(e=>{
+            if(!e||e.isDead)return; if(e.buffs.stun>0||e.buffs.freeze>0){e.intentTarget=-1; e.buffs.stun=Math.max(0,e.buffs.stun-1); e.buffs.freeze=Math.max(0,e.buffs.freeze-1); return;}
+            let uI=e.skills.findIndex(s=>s.isUlt); e.nextSkillIdx=(uI!==-1&&e.actCount>=e.skills[uI].reqAct)?uI:(RNG.randf()<0.6?0:1); let sk=e.skills[e.nextSkillIdx];
+            if(e.intentRule==='tier0_xingtian'){e.intentTarget=0;return;} if(e.intentRule.includes('lock_dg')){e.intentTarget=0;return;} if(sk&&sk.type==='aoe'){e.intentTarget=99;return;}
+            let fcd=RunSys.party.findIndex(p=>p&&!p.isEmpty&&!p.isDead&&!p.isBlackHole&&p.buffs.tempTaunt>=300); if(fcd!==-1){e.intentTarget=fcd;return;}
+            if(e.intentRule==='tier2_lowest_hp'){let m=RunSys.party.reduce((min,p,i)=>(p&&!p.isEmpty&&!p.isDead&&!p.isBlackHole&&!p.isTombstone&&p.hp/p.maxHp<min.v)?{v:p.hp/p.maxHp,i}:min,{v:999,i:-1}); if(m.i!==-1){e.intentTarget=m.i;return;}}
+            let v=RunSys.party.map((p,i)=>{if(!p||p.isTombstone||p.isEmpty||p.isBlackHole)return null; let t=(p.tauntCleared?0:(p.baseTaunt+(p.buffs.tempTaunt||0)))*(i===0?2.0:0.1); return {i,t};}).filter(x=>x);
+            if(v.length===0)e.intentTarget=99; else {v.sort((a,b)=>b.t-a.t||RNG.randf()-0.5); e.intentTarget=v[0].i;}
+        }); });
+        AQ.add(async()=>{ this.state.phase=3; RunSys.party.forEach(p=>{if(p&&!p.isEmpty){p.acted=false;p.buffs.defend=false;p.buffs.defendBonus=false;p.buffs.shield=0;p.buffs.tempTaunt=0;p.vessel.hitThisTurn=false;}}); this.ui.log(`-- 第 ${this.state.turn} 回合开始 --`); });
+    },
+    loopEnd() {
+        if(AQ.id>0)return; this.state.selH=-1; this.state.selS=-1; this.state.preRot=0; TooltipSys.hide();
+        AQ.add(async()=>{ this.state.phase=4; RunSys.party.forEach(p=>{if(p&&!p.isEmpty&&!p.isTombstone&&!p.isBlackHole&&!p.acted){p.buffs.defend=true;this.ui.float(p.uid,"守备","#aaa");}}); });
+        this.state.enemies.forEach(e=>{ AQ.add(async()=>{ this.state.phase=5; if(!e||e.isDead||e.intentTarget===-1)return; let sk=e.skills[e.nextSkillIdx]; if(!sk)return;
+            if(sk.isUlt)e.actCount=0; else e.actCount=Math.min(3,(e.actCount||0)+1); let atk=Math.floor(e.atk*(1+0.2*this.state.enrage));
+            if(sk.special&&sk.type==='fn'){
+                this.ui.shake(); this.ui.log(`[${e.name}] 释放 ${sk.name}`,sk.isUlt?'#ffcc00':'#f55');
+                if(sk.special==='e_b1_s')e.c.ref=1; else if(sk.special==='e_b2_s')this.heal(e,e.maxHp*0.15); else if(sk.special==='e_b2_u')RunSys.party.forEach(p=>{if(p&&!p.isEmpty)p.buffs.poison+=2;}); else if(sk.special==='e_b4_s1'){let t=RunSys.party[e.intentTarget];if(t){let d=this.applyDmg(t,e.atk,false,e);this.heal(e,d);}} else if(sk.special==='e_b4_u'){let dg=RunSys.party[0];if(e.buffs.shield>0){this.applyDmg(dg,e.buffs.shield*1.5,true,e);e.buffs.shield=0;}else this.applyDmg(dg,20,true,e);} else if(sk.special==='e_b5_s1'){[0,1,4].forEach(i=>{let p=RunSys.party[i];if(p&&!p.isEmpty)this.applyDmg(p,e.atk*(i===0?2:1),false,e);});} else if(sk.special==='e_b5_s2'){let m=RunSys.party.reduce((a,b)=>((b&&!b.isEmpty&&!b.isDead&&!b.isBlackHole&&b.baseTaunt<a.v)?{v:b.baseTaunt,p:b}:a),{v:999,p:null});if(m.p){m.p.buffs.stun=1;this.ui.float(m.p.uid,"镇魂","#aaa");}} else if(sk.special==='e_b5_u'){let dg=RunSys.party[0];if(dg&&dg.isBlackHole){this.ui.log("黑洞反弹飞溅!","#f44");RunSys.party.forEach(p=>{if(p&&!p.isEmpty&&p.pos!==0)this.applyDmg(p,e.atk*1.5,true,e);});}else if(dg)this.applyDmg(dg,e.atk*3,true,e);} else if(sk.special==='e_ej1_s')e.buffs.tempTaunt+=900; else if(sk.special==='e_ej1_u')this.applyDmg(RunSys.party[0],e.buffs.shield,true,e); else if(sk.special==='e_mj3_s'){let t=RunSys.party[e.intentTarget];if(t)t.buffs.vulnerable+=2;} else if(sk.special==='e_mj4_s')this.state.ash=Math.max(0,this.state.ash-1); else if(sk.special==='e_em1_s'){let t=RunSys.party[e.intentTarget];if(t){this.applyDmg(t,t.buffs.poison*15,true,e);t.buffs.poison=0;}} else if(sk.special==='e_em1_u')RunSys.party.forEach(p=>{if(p&&!p.isEmpty)p.buffs.poison+=2;}); else if(sk.special==='e_em2_s'){let t=RunSys.party[e.intentTarget];if(t&&t.pos!==0&&!t.isRigid&&!RunSys.party[0].isRigid){let tm=RunSys.party[0];RunSys.party[0]=t;RunSys.party[t.pos]=tm;let tp=t.pos;t.pos=0;tm.pos=tp;}} else if(sk.special==='e_em2_u'){let t=RunSys.party[e.intentTarget];if(t){this.applyDmg(t,e.atk*1.5,false,e);if(t.hp<t.maxHp*0.2)this.applyDmg(t,9999,true,e);}} else if(sk.special==='e_ms1_u')CombatSys.act.rotate(1); else if(sk.special==='e_ms2_s'){let t=RunSys.party[e.intentTarget];if(t)t.vessel={elem:'none',stacks:0};} else if(sk.special==='e_ms2_u')this.state.ap=Math.max(0,this.state.ap-1); else if(sk.special==='e_es1_s'){let t=RunSys.party[e.intentTarget];if(t)t.buffs.freeze=1;} else if(sk.special==='e_ms4_s')this.state.enemies.forEach(en=>{if(!en.isDead)this.heal(en,50);}); else if(sk.special==='e_ms4_u')RunSys.party.forEach(p=>{if(p&&!p.isEmpty)p.vessel={elem:'none',stacks:0};}); else if(sk.special==='e_mh2_s'){e.hp=Math.floor(e.hp*0.95);this.applyDmg(RunSys.party[e.intentTarget],e.atk,false,e);} else if(sk.special==='e_mh2_s2')e.hp=Math.floor(e.hp*0.8); else if(sk.special==='e_mh2_u'){RunSys.party.forEach(p=>{if(p&&!p.isEmpty)this.applyDmg(p,e.maxHp-e.hp,true,e);});e.hp=0;e.isDead=true;} else if(sk.special==='e_eh1_s'){let d=this.applyDmg(RunSys.party[e.intentTarget],e.atk*1.2,false,e);this.heal(e,Math.floor(d*0.5));} else if(sk.special==='e_eh1_u')RunSys.party.forEach(p=>{if(p&&!p.isEmpty){this.applyDmg(p,e.atk*0.8,false,e);p.buffs.noHeal=2;}}); else if(sk.special==='e_eh2_s'){let t=RunSys.party[e.intentTarget];if(t)t.c.costUp=1;} else if(sk.special==='e_eh2_u'){RunSys.party.forEach(p=>{if(p&&!p.isEmpty)this.applyDmg(p,(e.c.fx||0)*15,true,e);});e.c.fx=0;} else if(sk.special==='e_mt1_u'){let p=RunSys.party[0];if(p)p.tauntCleared=true;} else if(sk.special==='e_mt2_s')this.state.enemies.forEach(en=>{if(!en.isDead)en.buffs.shield+=200;}); else if(sk.special==='e_mt2_u')RunSys.party.forEach(p=>{if(p&&!p.isEmpty)p.c.wk=3;}); else if(sk.special==='e_et1_s')e.atk=Math.floor(e.atk*2.5); else if(sk.special==='e_et1_u'){let t=RunSys.party[e.intentTarget];if(t)this.applyDmg(t,this.calcDmg(e.atk,t.def,2.0,false,0,0,1,0)*(t.pos===0?2:1),false,e);} else if(sk.special==='e_et2_s'){let t=RunSys.party.find(x=>x&&x.isTombstone);if(t)t.isEmpty=true;} else if(sk.special==='e_et2_u'){let t=RunSys.party[e.intentTarget];if(t)this.applyDmg(t,e.atk*1.5,false,e,{tags:['BlackHoleKill']});} return;
+            }
+            if(e.intentTarget===99){ this.ui.shake(); this.ui.log(`[${e.name}] 释放 ${sk.isUlt?'【绝技】':''}${sk.name} (全屏)`,sk.isUlt?'#ffcc00':'#f44'); RunSys.party.forEach(p=>{if(p&&!p.isTombstone&&!p.isBlackHole&&!p.isEmpty)this.applyDmg(p,this.calcDmg(atk,p.def,sk.mult,false,false,false,1,false,0),false,e);}); }
+            else{ let t=RunSys.party[e.intentTarget]; if(!t||t.isEmpty||t.isTombstone||t.isBlackHole){this.ui.float(t?t.uid:e.uid,"Miss","#aaa");} else { let iD=e.intentTarget===0; if(iD)this.ui.shake(); this.ui.log(`[${e.name}] 攻击 [${t.name}]`,sk.isUlt?'#ffcc00':'#f55'); await this.processHit(e,t,sk,{depth:0,isDG:iD}); } }
+        }); });
+        AQ.add(async()=>{ this.state.phase=6; this.trig('onPhase6'); let all=[...RunSys.party,...this.state.enemies].filter(e=>e&&!e.isEmpty&&!e.isDead&&!e.isTombstone&&!e.isBlackHole); all.forEach(e=>{ if(e.buffs.poison>0){this.applyDmg(e,e.buffs.poison*10,true,null,{tags:['dot']});e.buffs.poison--;this.ui.float(e.uid,"尸毒发作",CONST.COLOR.mu);} if(e.buffs.vulnerable>0)e.buffs.vulnerable--; if(e.buffs.noHeal>0)e.buffs.noHeal--; }); if(this.state.turn>=CONST.SOFT_ENRAGE){this.state.enrage++;this.ui.shake();this.ui.log("阴气入体！","#f00");RunSys.party.forEach(p=>{if(p&&!p.isEmpty&&!p.isTombstone&&!p.isBlackHole)this.applyDmg(p,Math.floor(p.maxHp*0.15),true);});} this.state.lastTurnDeath=!RunSys.party.some(p=>p&&p.isDead); this.state.turn++; this.trig('onTurnEnd'); this.state.healBanned=false; this.loopStart(); });
+    },
+    chkEnd() { let aD=true; for(let p of RunSys.party)if(p&&!p.isEmpty&&!p.isTombstone&&!p.isBlackHole)aD=false; if(aD)RunSys.onCombatEnd(false); else if(this.state.enemies.every(e=>e.isDead))RunSys.onCombatEnd(true); },
+    act: {
+        rotate(d) { 
+            let s=CombatSys.state; 
+            if(s.phase!==3||s.ap<1||AQ.isR)return; 
+            if(RunSys.party.some(p=>p&&p.isRigid))return CombatSys.ui.log("黑洞刚体锁阵！","#a0f"); 
+            s.ap--; s.selH=-1; s.selS=-1; s.preRot=0; TooltipSys.hide(); 
+            AQ.add(async()=>{
+                if(d===1){
+                    let last = RunSys.party[4];
+                    for(let i=4; i>0; i--) RunSys.party[i] = RunSys.party[i-1];
+                    RunSys.party[0] = last;
+                }else{
+                    let first = RunSys.party[0];
+                    for(let i=0; i<4; i++) RunSys.party[i] = RunSys.party[i+1];
+                    RunSys.party[4] = first;
+                } 
+                RunSys.party.forEach((p,i)=>{if(p&&!p.isEmpty)p.pos=i;});
+            }); 
+        },
+        clkH(i) { 
+            let s=CombatSys.state; 
+            if(s.phase!==3||AQ.isR)return; 
+
+            // 【核心修复】打通友军指向技能的靶向系统，允许技能点选己方阵眼
+            if(s.selH!==-1 && s.selS!==-1) {
+                let sk = RunSys.party[s.selH].skills[s.selS];
+                if (sk.type === 'fn_ally' || sk.type === 'single_ally') {
+                    this.exec(i); return;
+                }
+            }
+            if(!RunSys.party[i]||RunSys.party[i].isEmpty||RunSys.party[i].isTombstone||RunSys.party[i].isBlackHole)return; 
+            s.selH=i; s.selS=-1; CombatSys.ui.render(); 
+        },
+        clkS(i) { 
+            let s=CombatSys.state; 
+            if(s.phase!==3||AQ.isR||s.selH===-1)return; 
+            let h=RunSys.party[s.selH], sk=h.skills[i], c=sk.cost+(h.c.costUp||0); 
+            let iL=sk.isUlt&&(h.actCount||0)<sk.reqAct; 
+            if(h.acted||iL||s.ap<c)return; 
+            s.selS=i; 
+
+            // 【核心修复】剔除强制自动执行的死板判定，所有指向技都会挂起等待玩家选取目标
+            let autoExec = !['single', 'fn_enemy', 'fn_ally', 'random3', 'random2', 'single_ally'].includes(sk.type);
+            if(autoExec) this.exec(-1); 
+            else CombatSys.ui.render(); 
+        },
+        clkE(ti) { 
+            let s=CombatSys.state; 
+            if(s.selS!==-1) {
+                let sk = RunSys.party[s.selH].skills[s.selS];
+                if (sk.type === 'fn_ally' || sk.type === 'single_ally') return; // 拦截：防止增益放给敌人
+                this.exec(ti); 
+            }
+        },
+        useI(i) { let s=CombatSys.state; if(s.phase!==3||AQ.isR)return; let id=RunSys.items.splice(i,1)[0]; TooltipSys.hide(); AQ.add(async()=>{ let it=DB.Items.find(x=>x.id===id); if(!it)return; CombatSys.ui.log(`行囊零耗战术: ${it.name}`,'var(--ele-shui)'); if(id==='i_ap'){s.ap=Math.min(s.maxAp,s.ap+4);UI.floatGlobal("火猛增","#ffcc00");}else if(id==='i_heal')RunSys.party.forEach(p=>{if(p&&!p.isEmpty&&!p.isTombstone&&!p.isBlackHole)CombatSys.heal(p,Math.floor(p.maxHp*0.4));});else if(id==='i_shield')RunSys.party.forEach(p=>{if(p&&!p.isEmpty&&!p.isTombstone&&!p.isBlackHole){p.buffs.shield+=60;CombatSys.ui.float(p.uid,"盾+60","#fff");}});else if(id==='i_bomb'){CombatSys.ui.shake();s.enemies.forEach(e=>{if(!e.isDead)CombatSys.applyDmg(e,100,true);});} }); },
+        exec(ti) {
+            let s=CombatSys.state, h=RunSys.party[s.selH], sk=h.skills[s.selS], c=sk.cost+(h.c.costUp||0); s.ap-=c; if(h.c.costUp)h.c.costUp=0;
+            if(sk.isUlt)h.actCount=0; else h.actCount=Math.min(3,(h.actCount||0)+1);
+            CombatSys.trig('onGlobalApSpend',c); h.acted=true; s.selH=-1; s.selS=-1; s.preRot=0; TooltipSys.hide();
+            AQ.add(async()=>{
+                CombatSys.ui.log(`> [${h.name}] 施放 ${sk.isUlt?'【绝技】':''}${sk.name}`,sk.isUlt?'#ffcc00':'#fff');
+
+                // 【核心修复】引擎剥离了 type==='fn' 的旧时代绑定限制。
+                if(sk.special){
+                    if(sk.special==='hj1_s'){h.buffs.defend=true;h.c.nextAmp=2.0;h.tempCrit=true;}
+                    else if(sk.special==='hj1_u'){s.enemies.forEach(e=>{if(!e.isDead){if(e.vessel.elem==='tu'&&e.hp/e.maxHp<0.15)CombatSys.applyDmg(e,9999,true,h,{tags:['Absolute_Karma']});else CombatSys.processHit(h,e,sk,{depth:0});}});}
+                    else if(sk.special==='hj2_s'){let t=s.enemies[ti];if(t){for(let k=0;k<3;k++){if(!t.isDead)await CombatSys.processHit(h,t,sk,{depth:0});}}}
+                    else if(sk.special==='hj2_u'){let t=s.enemies[ti];if(t&&!t.isDead){let o=t.def;try{t.def=Math.floor(t.def*0.5);await CombatSys.processHit(h,t,sk,{depth:0});}finally{t.def=o;}if(t.isDead){s.ap=Math.min(s.maxAp,s.ap+2);s.ash+=2;}}}
+                    else if(sk.special==='hj3_s'){let t=s.enemies[ti];if(t&&!t.isDead)await CombatSys.processHit(h,t,{mult:1},{depth:0});for(let k=0;k<2;k++){if(t&&!t.isDead)CombatSys.applyDmg(t,h.atk,true,h,{depth:1});}}
+                    else if(sk.special==='hj3_u'){s.enemies.forEach(e=>{if(!e.isDead){let p=e.hp;CombatSys.applyDmg(e,h.atk*1.2,false,h,{depth:0});if(p>0&&e.isDead)s.ap=Math.min(s.maxAp,s.ap+1);}});}
+                    else if(sk.special==='hj4_s'){let t=s.enemies[ti];if(t)t.buffs.vulnerable+=2;}
+                    else if(sk.special==='hj4_u'){let t=s.enemies[ti];if(t){await CombatSys.processHit(h,t,sk,{depth:0});if(!t.isDead&&h.buffs.tianji>0)CombatSys.applyDmg(t,h.buffs.tianji*0.3*h.atk,true,h,{depth:0});}}
+                    else if(sk.special==='hj5_s'){let t=s.enemies[ti];if(t){CombatSys.applyDmg(t,h.atk*1.5,true,h,{depth:0});t.buffs.shield=0;}}
+                    else if(sk.special==='hm1_s'){CombatSys.applyDmg(h,Math.floor(h.maxHp*0.3),true,h,{tags:['NoHealGuard']});[-1,0,1].forEach(o=>{let e=s.enemies[ti+o];if(e&&!e.isDead)CombatSys.applyMks(e,'huo',1,h,{depth:0});});}
+                    else if(sk.special==='hm1_u'){let a=RunSys.party.filter(x=>!x.isEmpty&&!x.isDead&&!x.isTombstone&&!x.isBlackHole);let tp=0;a.forEach(x=>tp+=x.hp/x.maxHp);tp/=a.length;a.forEach(x=>{x.hp=Math.max(1,Math.floor(x.maxHp*tp));CombatSys.ui.float(x.uid,"平分","#fff");});}
+                    else if(sk.special==='hm2_s'){let t=s.enemies[ti];if(t){CombatSys.applyMks(t,'mu',1,h,{depth:0});t.buffs.stun=1;}}
+                    else if(sk.special==='hm2_u'){s.enemies.forEach(e=>{if(e.vessel.elem==='mu'){CombatSys.applyDmg(e,h.atk*0.8*e.vessel.stacks,true,h,{depth:0});e.vessel={elem:'none',stacks:0};}});}
+                    else if(sk.special==='hm3_s'){let dg=RunSys.party[0];if(dg&&!dg.isRigid&&!h.isRigid){let tmp=h.pos;RunSys.party[tmp]=dg;RunSys.party[0]=h;h.pos=0;dg.pos=tmp;dg.c.hm3=1;CombatSys.ui.float(dg.uid,"寄生","#4caf50");}}
+                    else if(sk.special==='hm3_u'){let t=s.enemies[ti];if(t){await CombatSys.processHit(h,t,sk,{depth:0});t.vessel={elem:'none',stacks:0};t.buffs.poison=0;t.c.slow=1;}}
+                    else if(sk.special==='hm4_s'){if(h.c.link)h.c.link.c.dup=1;}
+                    else if(sk.special==='hm4_u'){RunSys.party.forEach(p=>{if(!p.isEmpty)p.c.vamp=0.15;});}
+                    else if(sk.special==='hm5_s'){let t=RunSys.party[ti];if(t){t.c.nextAmp=1.5;t.c.costUp=2;}}
+                    else if(sk.special==='hm5_u'){let c=0;s.enemies.forEach(e=>{if(e.vessel.elem==='mu'){c+=e.vessel.stacks;e.vessel={elem:'none',stacks:0};}});RunSys.party.forEach(p=>{if(!p.isEmpty)p.buffs.tianji+=c;});}
+                    else if(sk.special==='hm6_s'){let t=RunSys.party[ti];if(t){let a=Math.floor(h.atk*1.2);if(t.buffs.noHeal>0||CombatSys.state.healBanned){t.buffs.shield+=a;CombatSys.ui.float(t.uid,`转盾+${a}`,'#fff');}else{if(t.hp+a>t.maxHp){let sa=t.hp+a-t.maxHp;t.buffs.shield+=sa;let ha=t.maxHp-t.hp;t.hp=t.maxHp;if(ha>0)CombatSys.ui.float(t.uid,`+${ha}`,'#4caf50');if(sa>0)CombatSys.ui.float(t.uid,`转盾+${sa}`,'#fff');}else{t.hp+=a;CombatSys.ui.float(t.uid,`+${a}`,'#4caf50');}}}}
+                    else if(sk.special==='hm6_u'){let c=0;s.enemies.forEach(e=>{if(e.vessel.elem==='mu'){c+=e.vessel.stacks;e.vessel={elem:'none',stacks:0};}});CombatSys.heal(null,c*20);}
+                    else if(sk.special==='hs1_s'){let t=RunSys.party[ti];if(t){let hasNoHeal = t.buffs.noHeal>0;t.buffs={defend:t.buffs.defend,vulnerable:0,poison:0,shield:t.buffs.shield,stun:0,freeze:0,noHeal:0};if(hasNoHeal)s.ap=Math.min(s.maxAp,s.ap+2);}}
+                    else if(sk.special==='hs1_u'){let tot=0;RunSys.party.forEach(p=>{if(!p.isEmpty){tot+=p.buffs.shield;p.buffs.shield=0;}});s.enemies.forEach(e=>CombatSys.applyDmg(e,Math.floor(tot/50)*15,true,h,{depth:0}));}
+                    else if(sk.special==='hs2_s'){let dg=RunSys.party[0];if(dg&&!dg.isRigid&&!h.isRigid){let tmp=h.pos;RunSys.party[tmp]=dg;RunSys.party[0]=h;h.pos=0;dg.pos=tmp;h.hp=Math.min(h.maxHp,h.hp+h.maxHp*0.25);}}
+                    else if(sk.special==='hs2_u'){let m=s.enemies.reduce((a,b)=>((b&&!b.isDead&&b.vessel.stacks>a.vessel.stacks)?b:a),s.enemies[0]);if(m){let st=m.vessel.stacks;m.vessel={elem:'none',stacks:0};CombatSys.heal(null,st*40);s.ap=s.maxAp;}}
+                    else if(sk.special==='hs3_s'){let t=RunSys.party[ti];if(t&&!t.isRigid){t.buffs.poison=0;t.buffs.vulnerable=0;}let last=RunSys.party[4];for(let k=4;k>0;k--)RunSys.party[k]=RunSys.party[k-1];RunSys.party[0]=last;RunSys.party.forEach((p,i)=>{if(p&&!p.isEmpty)p.pos=i;});}
+                    else if(sk.special==='hs3_u'){s.ap=Math.min(s.maxAp,s.ap+3);RunSys.party.forEach(p=>{if(!p.isEmpty)p.buffs.defendBonus=true;});}
+                    else if(sk.special==='hs4_s'){let t=RunSys.party[ti];if(t){t.hp=t.maxHp;if(t.vessel.elem!=='none'&&t.vessel.elem!=='shui'){t.vessel={elem:'shui',stacks:1};s.ap=Math.min(s.maxAp,s.ap+1);}}}
+                    else if(sk.special==='hs4_u'){RunSys.party.forEach(p=>{if(!p.isEmpty)p.c.mojia=1;});}
+                    else if(sk.special==='hs5_s'){let t=s.enemies[ti];if(t){await CombatSys.processHit(h,t,sk,{depth:0});h.buffs.tianji+=3;}}
+                    else if(sk.special==='hs5_u'){CombatSys.heal(null,Math.floor(h.maxHp*0.3));h.buffs.tianji+=5;h.c.tm=1;}
+                    else if(sk.special==='hh1_s'){CombatSys.applyDmg(h,Math.floor(h.maxHp*0.3),true,h,{tags:['NoHealGuard']});let t=s.enemies[ti];if(t){CombatSys.applyDmg(t,h.atk*2.5,true,h,{depth:0});CombatSys.applyMks(t,'huo',2,h,{depth:0});}}
+                    else if(sk.special==='hh1_u'){let t=s.enemies[ti];if(t){try{h.custom.transferKarma=true;await CombatSys.processHit(h,t,sk,{depth:0});}finally{h.custom.transferKarma=false;}}}
+                    else if(sk.special==='hh2_s'){let t=s.enemies[ti];if(t&&s.ash>=2&&t.vessel.elem!=='none'&&t.vessel.elem!=='huo'){s.ash-=2;t.vessel.elem='huo';t.vessel.stacks=Math.min(3,t.vessel.stacks*2);}}
+                    else if(sk.special==='hh2_u'){s.enemies.forEach(e=>{if(e.vessel.elem==='huo'){CombatSys.applyDmg(e,h.atk*e.vessel.stacks,false,h,{depth:0});s.ap=Math.min(s.maxAp,s.ap+e.vessel.stacks);e.vessel={elem:'none',stacks:0};}});}
+                    else if(sk.special==='hh3_u'){h.c.nextAmp=1.5;s.enemies.forEach(e=>{if(e.vessel.elem==='huo'){CombatSys.applyDmg(e,Math.floor(h.atk*1.5*e.vessel.stacks),true,h,{depth:0});e.vessel={elem:'none',stacks:0};}});}
+                    else if(sk.special==='ht1_s'){let m=RunSys.party.find(x=>x&&(x.isTombstone||x.isEmpty));if(m&&!RunSys.party[0].isRigid){let tmp=RunSys.party[0];RunSys.party[0]=m;RunSys.party[m.pos]=tmp;let mp=m.pos;m.pos=0;tmp.pos=mp;m.buffs.defendBonus=true;}}
+                    else if(sk.special==='ht1_u'){let m=RunSys.party.find(x=>x&&x.isTombstone);if(m){m.isEmpty=true;m.isTombstone=false;let t=s.enemies[ti];if(t)CombatSys.applyDmg(t,h.atk*1.5,true,h,{depth:0});}}
+                    else if(sk.special==='ht2_s'){h.buffs.tempTaunt+=500;h.buffs.shield+=Math.floor(h.maxHp*0.2);}
+                    else if(sk.special==='ht3_s'){let t=s.enemies[ti];if(t){if(t.vessel.elem!=='none'&&t.vessel.elem!=='tu'){if(t.vessel.stacks>=2)t.buffs.stun=1;t.vessel={elem:'none',stacks:0};h.buffs.shield+=Math.floor(h.maxHp*0.15);}}}
+                    else if(sk.special==='ht3_u'){s.enemies.forEach(e=>{if(!e.isDead){CombatSys.applyDmg(e,h.atk*1.2,false,h,{depth:0});if(e.vessel.elem==='none')CombatSys.applyMks(e,'tu',2,h,{depth:0});}});}
+                    else if(sk.special==='ht4_s'){h.buffs.shield+=100;h.buffs.tempTaunt+=300;}
+                    else if(sk.special==='ht4_u'){let t=s.enemies[ti];if(t&&t.buffs.stun>0){t.buffs.stun=0;RunSys.party.forEach(p=>{if(p&&!p.isEmpty&&!p.isDead)AQ.addFirst(async()=>await CombatSys.processHit(p,t,{mult:1},{depth:1}));});}}
+                    else if(sk.special==='ht5_s'){h.buffs.shield+=Math.floor(h.maxHp*0.3);h.buffs.tempTaunt+=300;}
+                    else if(sk.special==='ht5_u'){s.enemies.forEach(e=>{if(!e.isDead)CombatSys.applyDmg(e,h.atk,false,h,{depth:0});});s.ash++;}
+                }
+                else if(sk.type==='single') await CombatSys.processHit(h,s.enemies[ti],sk,{depth:0});
+                else if(sk.type==='random3'){for(let k=0;k<3;k++){let es=s.enemies.filter(x=>!x.isDead);if(es.length)await CombatSys.processHit(h,es[RNG.randi(0,es.length-1)],sk,{depth:0});}}
+                else if(sk.type==='random2'){for(let k=0;k<2;k++){let es=s.enemies.filter(x=>!x.isDead);if(es.length)await CombatSys.processHit(h,es[RNG.randi(0,es.length-1)],sk,{depth:0});}}
+                else if(sk.type==='aoe')for(let e of s.enemies)if(!e.isDead)await CombatSys.processHit(h,e,sk,{depth:0});
+                else if(sk.type==='shield_team'){let a=Math.floor(h.atk*sk.mult)||Math.floor(h.maxHp*0.15);RunSys.party.forEach(p=>{if(p&&!p.isEmpty&&!p.isTombstone&&!p.isBlackHole){p.buffs.shield+=a;CombatSys.ui.float(p.uid,`盾+${a}`,'#fff');}});}
+                else if(sk.type==='heal_team'){let a=Math.floor(h.atk*sk.mult);CombatSys.heal(null,a);}
+
+                // 【连带修复盲区】牵丝傀儡连线追击系统补全
+                if (h.c.dup && c > 0) {
+                    h.c.dup = 0;
+                    AQ.add(async()=>{
+                        CombatSys.ui.log(`[同频共振] 连线追击！`, '#4caf50');
+                        if (sk.type === 'single' || sk.type === 'fn_enemy') {
+                            let t = s.enemies[ti]; if (t && !t.isDead) await CombatSys.processHit(h, t, sk, {depth: 1});
+                        } else if (sk.type === 'aoe') {
+                            for (let e of s.enemies) if (!e.isDead) await CombatSys.processHit(h, e, sk, {depth: 1});
+                        }
+                    });
+                }
+
+                if(h.baseData&&h.baseData.hooks&&h.baseData.hooks.onAct)h.baseData.hooks.onAct(h);
+            });
+        },
+        endTurn() { if(CombatSys.state && CombatSys.state.phase === 3 && !AQ.isR) CombatSys.loopEnd(); }
+    },
+    ui: {
+        previewRotate(dir) { if(CombatSys.state&&CombatSys.state.phase===3&&!AQ.isR&&CombatSys.state.ap>=1&&!RunSys.party.some(p=>p&&p.isRigid)){CombatSys.state.preRot=dir;this.render();} },
+        clearPreview() { if(CombatSys.state&&CombatSys.state.preRot!==0&&!AQ.isR){CombatSys.state.preRot=0;this.render();} },
+        render() {
+            let s=CombatSys.state; if(!s||!document.getElementById('view-battle').classList.contains('active'))return;
+            document.getElementById('ui-turn').innerText=s.turn; let ash=document.getElementById('ui-ash'); if(ash)ash.innerText=s.ash; 
+            document.getElementById('ui-ap').innerHTML=Array.from({length:s.maxAp},(_,i)=>`<div class="ap-slot ${i<s.ap?'filled':''}"></div>`).join('');
+            document.getElementById('ui-phase').innerText=["","凝息期","索敌期","指令期","守备期","受击期","结算期"][s.phase]||"";
+
+            let iH=''; RunSys.items.forEach((id,i)=>{let it=DB.Items.find(x=>x.id===id); if(!it)return; iH+=`<button class="btn" style="padding:6px 12px; font-size:13px; border-color:var(--ele-shui); color:var(--ele-shui);" onclick="CombatSys.act.useI(${i})" ${AQ.isR?'disabled':''} data-tt="text" data-title="🎒 ${it.name}" data-desc="${it.desc}" data-color="var(--ele-shui)">🎒 ${it.name}</button>`;});
+            let cI=document.getElementById('ui-combat-items'); if(cI)cI.innerHTML=iH||'<span style="color:#666; font-size:13px; line-height:30px;">(行囊空)</span>';
+
+            let pO=s.preRot&&!AQ.isR?s.preRot:0;
+
+            // 【UI 瞄准高亮系统】支持队友指明边框和敌军单独高亮边框智能切换
+            let skSelected = (s.selH !== -1 && s.selS !== -1) ? RunSys.party[s.selH].skills[s.selS] : null;
+            let allyTargetable = skSelected && (skSelected.type === 'fn_ally' || skSelected.type === 'single_ally');
+            let enemyTargetable = skSelected && (skSelected.type === 'single' || skSelected.type === 'fn_enemy' || skSelected.type === 'random3' || skSelected.type === 'random2');
+
+            RunSys.party.forEach((p, i)=>{
+                if(!p)return; let el=document.getElementById(p.uid); if(!el)return;
+                let vI=(i+pO+5)%5; 
+                let isTargetable = (allyTargetable && !p.isDead && !p.isEmpty && !p.isTombstone && !p.isBlackHole) ? 'targetable' : '';
+                el.className=`hero-slot pos-${vI} ${p.isBlackHole?'blackhole':(p.isTombstone?'tombstone':'')} ${p.isEmpty?'empty-slot':''} ${i===s.selH?'selected':''} ${pO!==0?'preview-ghost':''} ${p.stanceSilent?'stance-silent':''} ${isTargetable}`; 
+                el.onclick=()=>CombatSys.act.clkH(i);
+                el.oncontextmenu=(e)=>{e.preventDefault(); if(s.phase===3&&!AQ.isR&&p.isPlayer&&!p.isEmpty&&!p.isTombstone&&!p.isBlackHole){p.stanceSilent=!p.stanceSilent; this.float(p.uid, p.stanceSilent?"被动静默":"收招挂起", "#aaa"); this.render();}};
+                if(!p.isEmpty){el.dataset.tt='entity';el.dataset.uid=p.uid;el.dataset.isPlayer='true';}else el.removeAttribute('data-tt');
+                let gS=vI===0?`<div style="position:absolute;left:-25px;top:50%;transform:translateY(-50%);background:#000;font-size:14px;padding:4px;border:1px solid var(--death-gate);writing-mode:vertical-rl;font-weight:bold;color:var(--death-gate);box-shadow:0 0 10px var(--death-gate);">死门</div>`:`<div style="position:absolute;left:-25px;top:50%;transform:translateY(-50%);background:#000;font-size:14px;padding:4px;border:1px solid var(--bronze);writing-mode:vertical-rl;font-weight:bold;">生门</div>`;
+                if(p.isEmpty){el.innerHTML=`${gS}<div style="margin:auto;color:#555;font-size:18px;">空阵眼</div>`;return;}
+                let ps=`<div class="act-pips"><div class="act-pip ${(p.actCount||0)>=1?'filled':''}"></div><div class="act-pip ${(p.actCount||0)>=2?'filled':''}"></div><div class="act-pip ${(p.actCount||0)>=3?'filled':''}"></div></div>`;
+                let nS=p.isBlackHole?'深渊黑洞':(p.isTombstone?'墓碑':p.name);
+                el.innerHTML=`${gS}<div style="position:absolute;top:-10px;left:-10px;background:var(--bronze);color:#000;font-weight:bold;width:24px;height:24px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:12px;border:1px solid #000;z-index:5;pointer-events:none;">${p.level}</div><div class="art-container" style="transform:scale(0.85);margin:5px 0;pointer-events:none;">${Art.getHero(p.elem)}</div><div style="width:100%;display:flex;justify-content:space-between;font-weight:bold;font-size:14px;color:${CONST.COLOR[p.elem]};pointer-events:none;"><span>${nS}</span><span style="font-size:12px">${p.acted?'<span style="color:#777">已动</span>':''}</span></div><div style="width:100%;pointer-events:none;"><div class="hp-bar-bg"><div class="hp-bar-fill" style="width:${(p.hp/p.maxHp)*100}%"></div></div></div><div style="width:100%;font-size:11px;color:#aaa;display:flex;justify-content:space-between;pointer-events:none;"><span>HP: ${p.hp}/${p.maxHp}</span></div>${(p.isTombstone||p.isBlackHole)?'':ps}${p.getBuffHtml()}`;
+            });
+
+            const eA=document.getElementById('enemy-area'); eA.innerHTML='';
+            s.enemies.forEach((e,i)=>{
+                if(!e||e.isDead)return; let el=document.createElement('div'); el.id=e.uid; 
+                el.className=`enemy-slot ${(enemyTargetable)?'targetable':''}`; 
+                el.onclick=()=>CombatSys.act.clkE(i); el.dataset.tt='entity'; el.dataset.uid=e.uid; el.dataset.isPlayer='false';
+                let vH=Array.from({length:3},(_,v)=>`<div class="mark" style="background:${v<e.vessel.stacks?CONST.COLOR[e.vessel.elem]:'#111'};"></div>`).join('');
+                let eP=''; if(e.skills&&e.skills.length>0){let fc=e.actCount||0; eP=`<div style="display:flex;gap:3px;margin-top:3px;justify-content:flex-end;">`;for(let p=1;p<=3;p++)eP+=`<div style="width:6px;height:6px;border-radius:50%;border:1px solid #000;background:${fc>=p?'#f44':'#333'};"></div>`;eP+=`</div>`;}
+                let ns=(s.phase>=2&&e.nextSkillIdx!==undefined)?e.skills[e.nextSkillIdx]:null, ih=ns?`<div style="color:${ns.isUlt?'#ffcc00':'#f55'};font-size:11px;margin-top:4px;text-align:right;">[意图: ${ns.name}]</div>`:'';
+                el.innerHTML=`<div class="art-container" style="transform:scale(0.9);pointer-events:none;">${Art.getEnemy(e.type)}</div><div style="flex:1;"><div style="color:#f55;font-weight:bold;font-size:16px;margin-bottom:4px;pointer-events:none;">${e.name} <span style="font-size:12px;color:#aaa;float:right;">ATK: ${Math.floor(e.atk*(1+0.2*s.enrage))}</span></div><div class="hp-bar-bg" style="pointer-events:none;"><div class="hp-bar-fill" style="width:${(e.hp/e.maxHp)*100}%;background:var(--death-gate);"></div></div><div style="font-size:11px;color:#aaa;display:flex;justify-content:space-between;margin-bottom:2px;pointer-events:none;"><span>HP: ${e.hp}/${e.maxHp}</span></div>${eP}<div style="display:flex;gap:6px;margin-top:4px;justify-content:flex-end;">${vH}</div>${ih}${e.getBuffHtml()}</div>`; eA.appendChild(el);
+            });
+
+            const sA=document.getElementById('ui-skills'); sA.innerHTML='';
+            if(s.selH!==-1&&RunSys.party[s.selH]&&!RunSys.party[s.selH].isTombstone&&!RunSys.party[s.selH].isBlackHole&&!RunSys.party[s.selH].isEmpty){
+                let h=RunSys.party[s.selH];
+                if(h.acted) sA.innerHTML='<div style="color:#777;margin:auto;font-size:16px;">本回合已力竭。</div>';
+                else h.skills.forEach((sk,i)=>{
+                    let c=sk.cost+(h.c.costUp||0), iL=sk.isUlt&&(h.actCount||0)<sk.reqAct;
+                    let btn=document.createElement('button'); btn.className='btn'; btn.style.flex='1'; btn.style.padding='10px 5px'; btn.disabled=(s.ap<c)||iL||AQ.isR; 
+                    if(s.selS===i){btn.style.borderColor=CONST.COLOR[h.elem];btn.style.boxShadow=`0 0 10px ${CONST.COLOR[h.elem]}`;} if(sk.isUlt&&!iL&&(s.ap>=c)&&!AQ.isR)btn.classList.add('ult-glow'); 
+                    btn.onclick=()=>CombatSys.act.clkS(i); btn.dataset.tt='skill'; btn.dataset.uid=h.uid; btn.dataset.sidx=i;
+                    let tS=sk.isUlt?'绝技':'战技', cS=sk.isUlt?`${sk.cost}火+${sk.reqAct}韵`:`${c}火`;
+                    btn.innerHTML=`<div style="color:${sk.isUlt?'#ffcc00':CONST.COLOR[h.elem]};font-weight:bold;font-size:15px;pointer-events:none;">${sk.isUlt?'[大招] ':''}${sk.name}</div><div style="font-size:11px;color:#aaa;display:flex;justify-content:space-between;margin-top:8px;pointer-events:none;"><span>${tS}</span><span style="color:var(--ele-jin)">耗 ${cS}</span></div>`; sA.appendChild(btn);
+                });
+            } else sA.innerHTML='<div style="color:#666;margin:auto;font-size:14px;">点击阵列中活体指派行动</div>';
+
+            let aO=s.phase===3&&!AQ.isR, rL=RunSys.party.some(p=>p&&p.isRigid);
+            document.getElementById('btn-rot-cw').disabled=!aO||s.ap<1||rL; document.getElementById('btn-rot-ccw').disabled=!aO||s.ap<1||rL; document.getElementById('btn-end').disabled=!aO; this.drawLines();
+        },
+        drawLines() {
+            let svg=document.getElementById('intent-svg'); svg.innerHTML=''; if(!CombatSys.state||CombatSys.state.phase<2)return; let sR=svg.getBoundingClientRect();
+            CombatSys.state.enemies.forEach(e=>{
+                if(!e||e.isDead||e.intentTarget===-1||e.nextSkillIdx===undefined)return; let eE=document.getElementById(e.uid); if(!eE)return;
+                let rE=eE.getBoundingClientRect(), sx=rE.left-sR.left, sy=rE.top-sR.top+rE.height/2, sk=e.skills[e.nextSkillIdx], iU=sk&&sk.isUlt;
+                if(e.intentTarget===99){
+                    let t=document.createElementNS('http://www.w3.org/2000/svg','text'); t.setAttribute('x',sx-80); t.setAttribute('y',sy+5); t.setAttribute('fill',iU?'#ffcc00':'#f44'); t.setAttribute('font-weight','bold'); t.textContent=iU?`⚠️ 绝技预警`:"⚔️ 笼罩全屏"; svg.appendChild(t);
+                } else {
+                    let pO=(!AQ.isR&&CombatSys.state.preRot!==0)?CombatSys.state.preRot:0, lT=e.intentTarget, vT=e.intentRule.includes('lock_dg')||e.intentRule.includes('tier0')?0:(lT+pO+5)%5;
+                    let aE=document.getElementById('anchor-'+vT); if(!aE)return; let rA=aE.getBoundingClientRect(), ex=rA.left+rA.width/2-sR.left, ey=rA.top+rA.height/2-sR.top;
+                    let l=document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('x1',sx); l.setAttribute('y1',sy); l.setAttribute('x2',ex); l.setAttribute('y2',ey);
+                    let iD=vT===0; l.setAttribute('stroke',iU?'rgba(255,204,0,0.8)':(iD?'rgba(255,0,0,0.8)':'rgba(200,50,50,0.4)')); l.setAttribute('stroke-width',(iD||iU)?'3':'2'); 
+                    let lo=RunSys.party[(vT-pO+5)%5]; l.setAttribute('stroke-dasharray',lo&&(lo.isTombstone||lo.isBlackHole)?'5,5':'10,5'); svg.appendChild(l);
+
+                    if(e.intentRule==='tier0_xingtian'){
+                        [1,4].forEach(adj=>{
+                            let a2=document.getElementById('anchor-'+adj); if(!a2)return; let ra2=a2.getBoundingClientRect(), ex2=ra2.left+ra2.width/2-sR.left, ey2=ra2.top+ra2.height/2-sR.top;
+                            let l2=document.createElementNS('http://www.w3.org/2000/svg','line'); l2.setAttribute('x1',sx); l2.setAttribute('y1',sy); l2.setAttribute('x2',ex2); l2.setAttribute('y2',ey2); l2.setAttribute('stroke','rgba(200,50,50,0.4)'); l2.setAttribute('stroke-width','2'); l2.setAttribute('stroke-dasharray','10,5'); svg.appendChild(l2);
+                        });
+                    }
+                }
+            });
+        },
+        log(msg, c="#aaa") { let b=document.getElementById('log-box'); b.innerHTML+=`<div style="color:${c}; border-bottom:1px dotted #333; padding-bottom:6px; margin-bottom:6px;">[战报] ${msg}</div>`; b.scrollTop=b.scrollHeight; },
+        float(uid, txt, c) { let el=document.getElementById(uid); if(!el)return; let r=el.getBoundingClientRect(), a=document.getElementById('app').getBoundingClientRect(), f=document.createElement('div'); f.className='float-text'; f.style.color=c; f.innerText=txt; f.style.left=(r.left-a.left+r.width/2-20)+'px'; f.style.top=(r.top-a.top-20)+'px'; document.getElementById('app').appendChild(f); setTimeout(()=>f.remove(),1000); },
+        shake() { let a=document.getElementById('app'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); }
+    }
+};
+
+const App = { 
+    init() { SaveSys.load(); TooltipSys.init(); if(SaveSys.data.activeRun){try{if(!SaveSys.data.activeRun.party)throw new Error();}catch(e){SaveSys.data.activeRun=null;}} this.updateMenuUI(); UI.switchScreen('view-menu'); },
+    updateMenuUI() { let hR=!!SaveSys.data.activeRun; document.getElementById('btn-menu-continue').style.display=hR?'block':'none'; document.getElementById('btn-menu-abandon').style.display=hR?'block':'none'; document.getElementById('btn-menu-start').innerText=hR?'🔴 覆盖进度重新开局':'三才阵开局'; let bm=document.getElementById('btn-menu-meta'); if(bm){bm.innerText=hR?'⛩️ 城隍大殿 (推演中锁定)':'⛩️ 城隍大殿 (逆天改命)'; bm.disabled=hR;} }
+};
+window.onload = () => App.init();
+</script>
+</body>
+</html>
