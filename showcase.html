@@ -1,32 +1,94 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#101217"><title>YAN · 作品体验</title>
-<meta name="description" content="YAN 的游戏策划作品集。试玩引渡，探索灰尾回收的撤离规则，解开 Ship Jam 的自制残局。">
-<link rel="icon" href="art/mark.svg"><link rel="stylesheet" href="portfolio.css"><script src="portfolio.js" defer></script></head>
-<body><header><nav><a class="brand" href="index.html"><img src="art/mark.svg" alt="">YAN</a><div class="menu"><a href="index.html">主页</a><a href="projects/index.html">作品目录</a><a href="projects/experience.html">个人经历</a><a href="projects/plans.html">策划案</a><a href="projects/resume.html">简历 <span>↗</span></a></div></nav></header>
-<main aria-label="精选作品"><h1 class="sr">YAN · 作品体验</h1>
-<div class="world" aria-live="polite"><section class="scene ferry" id="ferry" >
- <div class="land"><img src="art/title-river-art.png" alt=""></div>
- <div class="blurb"><div class="byline">关卡设计　·　队长兼主策</div>
- <h2><img src="art/title-calligraphy.png" alt="引渡"><span>彼岸旧梦</span></h2>
- <div class="actions"><a href="play/ferry.html" class="main-action" data-play><i></i>进入游戏</a><a href="projects/ferry.html" data-note>关卡拆解<span>↗</span></a></div></div></section>
-<section class="scene ashtail" id="ashtail" hidden>
- <div class="land"><img data-src="art/cart.jpg" alt=""></div>
- <div class="blurb"><div class="byline">系统与数值　·　系统策划</div>
- <h2>灰尾回收<span>M3.15</span></h2>
- <div class="actions"><a href="reels/ashtail.mp4" class="main-action" data-play><i></i>播放实机</a><a href="projects/graytail.html" data-note>探索规则<span>↗</span></a></div></div></section>
-<section class="scene harbor" id="harbor" hidden>
- <div class="land"><img data-src="art/harbor.png" alt=""></div>
- <div class="blurb"><div class="byline">关卡工具　·　行舟智娱实习</div>
- <h2>Ship Jam<span>关卡工作台</span></h2>
- <div class="actions"><a href="play/harbor.html" class="main-action" data-play><i></i>打开工作台</a><a href="projects/ship-jam.html" data-note>试走一步<span>↗</span></a></div></div></section>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1419">
+<title>作品体验 · 舒俊彦</title>
+<meta name="description" content="舒俊彦，华南理工大学软件工程 2027 届。前往造化工坊游玩《灰尾回收》，解开行舟智娱实习工作台的自制残局，试玩《引渡 · 彼岸旧梦》。">
+<link rel="icon" href="art/mark.svg">
+<link rel="preload" href="art/song.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="resume.css">
+<script src="site.js" defer></script>
+<script src="resume.js" defer></script>
+<script src="harbor.js" defer></script>
+</head>
+<body class="showcase">
+<a class="skip-link" href="#stage">跳到作品</a>
+<main>
+<div class="cover" data-world="ferry">
+  <div class="scenery" aria-hidden="true">
+    <div class="mine"></div><div class="quay"></div><div class="river"></div>
+  </div>
+  <header class="bar" id="top">
+  <div class="frame">
+    <a href="index.html" class="wordmark" aria-label="YAN 作品集首页"><img src="art/mark.svg" width="32" height="36" alt="">YAN</a>
+    <nav aria-label="主导航">
+      <a href="index.html">主页</a>
+      <a href="projects/index.html">作品目录</a>
+      <a href="projects/experience.html">个人经历</a>
+      <a href="projects/plans.html">策划案</a>
+      <a href="projects/resume.html">简历</a>
+    </nav>
+  </div>
+</header>
+  <div class="frame stage" id="stage">
+    <h1 class="sr">作品体验</h1>
+    <div class="feature" aria-live="polite" aria-atomic="true">
+      <section data-scene="ashtail" hidden>
+        <h2>灰尾回收</h2>
+        <p>信标亮了。还要再开一扇门吗？</p>
+        <div class="actions">
+          <a class="fill" href="https://zaohua.qq.com/play/01a278cf-619b-7b4d-8cc8-0414b1e02f11" target="_blank" rel="noopener noreferrer" title="在造化工坊游玩体素版，需登录">造化试玩 <span aria-hidden="true">↗</span></a>
+          <a href="projects/graytail.html#notes" class="text-link">设计手记</a>
+        </div>
+      </section>
+      <section data-scene="harbor" hidden>
+        <h2>Ship Jam</h2>
+        <p>第一步，哪艘船会堵死航道？</p>
+        <div class="actions">
+          <a href="play/harbor.html" class="fill" data-open="Ship Jam 关卡工作台" data-tip="5 个自制示例 · 切换至「试玩」开始操作">打开工作台 <span aria-hidden="true">↗</span></a>
+          <a href="projects/ship-jam.html#notes" class="text-link">实习手记</a>
+        </div>
+      </section>
+      <section data-scene="ferry">
+        <h2>引渡<span class="subtitle">彼岸旧梦</span></h2>
+        <p>一个替别人引路的人，自己什么都不知道。</p>
+        <div class="actions">
+          <a class="fill" href="https://chengjiangzi.cn/DreamsOfTheFarShore/" target="_blank" rel="noopener noreferrer" title="在新窗口打开《引渡 · 彼岸旧梦》">进入游戏 <span aria-hidden="true">↗</span></a>
+          <a href="projects/ferry.html#notes" class="text-link">设计手记</a>
+        </div>
+      </section>
+    </div>
+    <div class="visual">
+      <a class="diorama" data-scene="ashtail" hidden href="reels/ashtail.mp4" aria-label="观看 20 秒《灰尾回收》实机" data-open="灰尾回收 · M3.15" data-tip="体素版 · Windows 实机">
+        <img src="art/graytail-miner.webp" width="1740" height="1388" fetchpriority="low" alt="矿工灰尾打开矿井里的宝箱">
+        <span class="light"></span><span class="sparks" aria-hidden="true"></span>
+        <span class="reel"><i></i>实机 <em>0:20</em></span>
+      </a>
+      <div class="harbor-game" data-scene="harbor" hidden>
+        <div class="puzzle" role="group" aria-label="Ship Jam 自制示例「错船」">
+          <div class="puzzle-top"><span>错船 <small>自制残局</small></span><button type="button" class="retry">重来 ↺</button></div>
+          <div class="board" id="board" role="group" aria-label="点击船只，沿箭头前进，遇到其他船停下"></div>
+          <p class="answer" role="status"></p>
+        </div>
+      </div>
+      <a class="ferry-title" data-scene="ferry" href="reels/ferry.mp4" data-open="引渡 · 彼岸旧梦" data-tip="完整实机 · 2 分 20 秒" aria-label="观看《引渡 · 彼岸旧梦》实机">
+        <img src="art/title-calligraphy.png" width="152" height="56" alt="引渡">
+        <span>彼岸旧梦</span>
+        <span class="reel"><i></i>实机 <em>2:20</em></span>
+      </a>
+    </div>
+  </div>
+  <div class="frame rail" role="group" aria-label="切换作品">
+    <button type="button" data-show="ashtail" aria-pressed="false"><img src="art/cart.svg" width="54" height="48" alt=""><b>灰尾回收</b></button>
+    <button type="button" data-show="harbor" aria-pressed="false"><img src="art/ship.svg" width="54" height="48" alt=""><b>行舟<span>智娱</span>实习</b></button>
+    <button type="button" data-show="ferry" aria-pressed="true"><img src="art/gate.svg" width="54" height="48" alt=""><b>引渡<span> · 彼岸旧梦</span></b></button>
+    <a href="projects/index.html">全部作品 <span aria-hidden="true">↗</span></a>
+  </div>
 </div>
-<div class="embers" aria-hidden="true"></div>
-<div class="switcher"><div class="rail" role="group" aria-label="切换作品"><button type="button" aria-pressed="true"><svg viewBox="0 0 32 28" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5b3337" d="M3 23h26v2H3zM6 11h20v12H6z"/><path fill="#df6940" d="M7 12h3v10H7zm15 0h3v10h-3zM3 11h26v2H3zM14 6h4v3h-4z"/><path fill="#2f323f" d="M3 9h5V7h5V5h6v2h5v2h5v3H3z"/><path fill="#ffd18a" d="M1 8h2v2H1zm2 2h7V8h4V6h4v2h4v2h7v1H3zm26-2h2v2h-2zM8 13h1v8H8zm14 0h1v8h-1zM13 21h6v2h-6zM11 23h10v2H11zM15 2h2v3h-2z"/><path fill="#ff6538" d="M3 14h3v4H3zm23 0h3v4h-3zM14 14h4v5h-4z"/><path fill="#ffdc88" d="M15 15h2v3h-2zM4 15h1v2H4zm23 0h1v2h-1z"/></svg>引渡</button><button type="button" aria-pressed="false"><svg viewBox="0 0 32 28" shape-rendering="crispEdges" aria-hidden="true"><path fill="#d99654" d="M1 24h30v1H1zm5-4h5v4H6zm15 0h5v4h-5z"/><path fill="#ffc35c" d="M7 10V6h3V4h3v3h4V3h5v3h3v5z"/><path fill="#ffe9ae" d="M9 8V6h2v2zm9-4h3v2h-3z"/><path fill="#986049" d="M4 11h24l-3 10H7z"/><path fill="#b5d6d3" d="M3 10h26v3H3zm5 4h2v4H8zm14 0h2v4h-2zM8 21h2v2H8zm14 0h2v2h-2z"/><path fill="#472e32" d="M4 13h24v1H4zm4 6h16v2H8z"/><path fill="#ffe589" d="M14 14h4v4h-4zM3 3h1v3H3zM2 4h3v1H2z"/></svg>灰尾回收</button><button type="button" aria-pressed="false"><svg viewBox="0 0 32 28" shape-rendering="crispEdges" aria-hidden="true"><path fill="#e0ba83" d="M14 3h2v16h-2z"/><path fill="#fff4ce" d="M12 6v11H4v-2h2v-2h2v-2h2V8h1V6zm5-1v12h9v-2h-2v-3h-2V9h-2V7h-2V5z"/><path fill="#fa7754" d="M16 2h7v3h-7zM2 18h28v2H2z"/><path fill="#c7906e" d="M5 20h22v2H5z"/><path fill="#8ad5d9" d="M2 23h11v1H2zm14 0h14v1H16zm-8 2h12v1H8z"/></svg>Ship Jam</button></div>
-<div class="stepper"><button type="button" aria-label="上一件作品">←</button><span class="hint">切换作品</span><button type="button" aria-label="下一件作品">→</button></div></div>
 </main>
-<dialog id="reader" aria-labelledby="subject"><div class="reader-head"><strong id="subject"></strong><a id="deep">项目全貌 ↗</a><button aria-label="关闭拆解" data-close>×</button></div>
-<div class="spread"><div class="shot"><img id="illustration" alt=""></div>
-<div class="note" aria-live="polite"><small></small><h2></h2><p></p><div class="choices"></div><div class="turn"><button aria-label="上一步">←</button><span></span><button aria-label="下一步">→</button></div></div></div></dialog>
-<dialog id="player" aria-label="作品体验"><div class="reader-head"><strong></strong><span class="tip"></span><a target="_blank" rel="noopener">新窗口打开 ↗</a><button data-close aria-label="退出体验">×</button></div><div id="media"></div></dialog>
-</body></html>
+</body>
+</html>

@@ -1,121 +1,163 @@
-const one = (s,root=document)=>root.querySelector(s);
-const all = s=>[...document.querySelectorAll(s)];
-const scenes=all('.scene'), tabs=all('.rail button');
-const reader=one('#reader'), player=one('#player'), media=one('#media');
-let current=0, page=0;
-const stories=[
- [
-  ['ferry-2.jpg','移动','人越多，路越短？','走过的格子会被队友占住。领队每迈一步，最后一个人就让出一格。过窄路前，你得先看队尾。'],
-  ['ferry-5.jpg','四季后院','让整支队伍成为一座桥','两簇彼岸花要同时亮起。把队伍拉开，留一个人在起点，再想办法走到另一端。'],
-  ['ferry-9.jpg','切界','桥接上了，谁先走？','空格让断桥恢复，也会让队尾变成领队。想从桥头迈出去，就得在切界之前，把最后一个人留在桥头。']
- ],
- [
-  ['pcboot.jpg','首次出勤','六间房，一次撤离','先把地图缩到 3 × 2。让玩家经历一次观察、标记、带回物资的完整过程，再扩大探索范围。'],
-  ['pcnext.jpg','读雷数','「1」能排除几扇门？','数字表示相邻八格中的雷房总数。左下角已经确认一间雷房，眼前的右门和下门就都能走。'],
-  ['mobfield.jpg','风险与收益','再开一扇门吗？','背包越满，继续搜刮的代价越大。我模拟了每张地图的 2,000 个随机种子，记录找到出口前走过的房间数，用出口密度调节第一次撤离选择出现的时机。']
- ],
- [
-  ['choice.png','自制关卡 · 错船','第一步，你动哪艘船？','能直接离场的船已经开走。船沿箭头方向滑行，遇到别的船就停下。试试下面两种走法，看看哪一种还能清空棋盘。'],
-  ['blocked.png','3 号船先走','这条航道被堵住了','3 号船向左滑行后停下，剩余船只互相挡路。求解器检查了这个局面，已经没有通关路线。'],
-  ['open.png','1 号船先走','还有 7 步就能清场','1 号船向上移动，给底部的 8 号船让出了通道。求解器从这里找到了一条 7 步路线。']
- ]
-];
-function select(i,update=true){
- current=(i+scenes.length)%scenes.length;
- scenes.forEach((s,j)=>{
-   s.hidden=j!==current;
-   tabs[j].setAttribute('aria-pressed',j===current);
-   const img=one('[data-src]',s);
-   if(!s.hidden&&img){img.src=img.dataset.src;delete img.dataset.src}
- });
- one('.embers').hidden=current!==0;
- if(update&&location.protocol!=='file:')history.replaceState(null,'','#'+scenes[current].id);
-}
-function route(){
- const id=location.hash.slice(1);
- const old={archive:'index',about:'experience',notes:'index'};
- if(Object.hasOwn(old,id))return location.replace('projects/'+old[id]+'.html');
- select(Math.max(0,scenes.findIndex(s=>s.id===id)),false);
-}
-window.addEventListener('hashchange',route);
-tabs.forEach((t,i)=>t.onclick=()=>select(i));
-all('.stepper button').forEach((t,i)=>t.onclick=()=>select(current+(i?1:-1)));
-for(let i=0;i<19;i++){
- const spark=document.createElement('i');
- spark.style.cssText='left:'+(12+i*17%74)+'%;top:'+(58+i*11%30)+'%;animation-delay:-'+i*1.5+'s;animation-duration:'+(8+i%7)+'s';
- one('.embers').append(spark);
-}
-function explain(n){
- page=(n+3)%3;
- const [file,k,title,text]=stories[current][page];
- const img=one('#illustration');
- img.src='art/'+file;
- img.alt=k;
- one('.note small').textContent=k;
- one('.note h2').textContent=title;
- one('.note p').textContent=text;
- const choices=one('.choices');
- choices.replaceChildren();
- one('.turn').hidden=current===2;
- one('.turn span').textContent=(page+1)+' / 3';
- function option(label,fn){
-  const b=document.createElement('button');
-  b.textContent=label;b.onclick=fn;choices.append(b);
- }
- if(current===2){
-  if(!page){option('先动 1 号',()=>explain(2));option('先动 3 号',()=>explain(1))}
-  else{option('重新选择',()=>explain(0));option('打开工作台',()=>one('.harbor [data-play]').click())}
- }else if(page===2)option(current?'看实机':'进入游戏',()=>one('[data-play]',scenes[current]).click());
- if(reader.open){reader.scrollTop=0;if(current===2)one('.choices button').focus({preventScroll:true})}
-}
-all('.turn button').forEach((b,i)=>b.onclick=()=>explain(page+(i?1:-1)));
-all('[data-note]').forEach((a,i)=>a.onclick=e=>{
- if(e.ctrlKey||e.metaKey||e.shiftKey)return;
- e.preventDefault();
- one('#subject').textContent=tabs[i].textContent;
- one('#deep').href=a.href;
- explain(0);reader.showModal();reader.scrollTop=0;
-});
-all('[data-play]').forEach((a,i)=>a.onclick=e=>{
- if(e.ctrlKey||e.metaKey||e.shiftKey)return;
- e.preventDefault();
- const node=document.createElement(i===1?'video':'iframe');
- node.title=tabs[i].textContent;
- node.src=a.href;
- if(i===1){node.controls=true;node.playsInline=true}
- else node.allowFullscreen=true;
- one('strong',player).textContent=node.title;
- one('.tip').textContent=['方向键移动　·　空格切界　·　Z 回退','体素版 M3.15　·　20 秒','5 个自制示例　·　切换至「试玩」开始操作'][i];
- one('a',player).href=a.href;
- media.replaceChildren(node);player.showModal();
- if(i===1)node.play().catch(()=>{});
- else node.focus();
-});
-player.onclose=()=>media.replaceChildren();
-all('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-reader.onclick=e=>{if(e.target===reader)reader.close()};
-document.addEventListener('keydown',e=>{
- if(player.open||e.altKey||e.metaKey||e.ctrlKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
- const dir=e.key==='ArrowLeft'?-1:1;
- if(reader.open){if(current!==2)explain(page+dir);return}
- select(current+dir);if(tabs.includes(document.activeElement))tabs[current].focus();
-});
-function swipe(node,handler){
- let start;
- node.addEventListener('touchstart',e=>{start=e.touches[0]},{passive:true});
- node.addEventListener('touchend',e=>{
-  if(!start)return;
-  const end=e.changedTouches[0],x=start.clientX-end.clientX;
-  if(Math.abs(x)>55&&Math.abs(x)>Math.abs(start.clientY-end.clientY)*1.6)handler(Math.sign(x));
-  start=null;
- });
-}
-swipe(one('main'),dir=>select(current+dir));
-swipe(one('.spread'),dir=>{if(current!==2)explain(page+dir)});
-one('.hint').textContent=matchMedia('(pointer:coarse)').matches?'左右滑动切换作品':'切换作品';
-route();
+// Chapters also work as ordinary in-page links when scripts are unavailable.
+(() => {
+  const notebook = document.querySelector('.sketch');
+  const links = [...notebook.querySelectorAll('.leaves a')];
+  const leaves = [...notebook.querySelectorAll('.leaf')];
+  function show(hash) {
+    const i = Math.max(0, links.findIndex(a => a.hash === hash));
+    links.forEach((a, n) => {
+      if (i === n) a.setAttribute('aria-current', 'step');
+      else a.removeAttribute('aria-current');
+    });
+    leaves.forEach((leaf, n) => {
+      leaf.hidden = i !== n;
+      if (leaf.hidden) leaf.querySelector('video')?.pause();
+    });
+  }
+  function select(i) {
+    const link = links[(i + links.length) % links.length];
+    show(link.hash);
+    if (location.protocol !== 'file:') history.replaceState(null, '', link.hash);
+  }
+  links.forEach((a, i) => {
+    a.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      select(i);
+    });
+    a.onkeydown = e => {
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+      e.preventDefault();
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? links.length - 1 : i + (e.key === 'ArrowLeft' ? -1 : 1);
+      select(next);
+      notebook.querySelector('[aria-current]').focus({preventScroll:true});
+    };
+  });
+  show(location.hash);
+  window.addEventListener('hashchange', () => show(location.hash));
+  let touch;
+  notebook.addEventListener('touchstart', e => {
+    touch = e.touches.length === 1 && !e.target.closest('.plot,.tiles,.leaves') ? e.touches[0] : null;
+  }, {passive:true});
+  notebook.addEventListener('touchend', e => {
+    if (!touch) return;
+    const dx = touch.clientX - e.changedTouches[0].clientX;
+    const dy = touch.clientY - e.changedTouches[0].clientY;
+    if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy)*1.7) {
+      select(leaves.findIndex(leaf => !leaf.hidden) + Math.sign(dx));
+    }
+    touch = null;
+  }, {passive:true});
 
-if (new URLSearchParams(location.search).get('note') === '1') {
-  one('[data-note]',scenes[current]).click();
-  history.replaceState(null, '', location.pathname + location.hash);
-}
+  // Use one range of the published recording for each scene. Nothing streams until play.
+  for (const btn of notebook.querySelectorAll('.clip')) {
+    const first = Number(btn.dataset.in), end = Number(btn.dataset.out);
+    const cue = btn.querySelector('.clip-cue span');
+    const name = btn.querySelector('img').alt;
+    let video;
+    function state(label, playing = false) {
+      btn.classList.toggle('playing', playing);
+      cue.textContent = label;
+      btn.setAttribute('aria-label', label + ' · ' + name);
+    }
+    function createClip() {
+      const v = document.createElement('video');
+      v.playsInline = true;
+      v.muted = true;
+      v.src = btn.dataset.reel + '#t=' + first + ',' + end;
+      let timer;
+      function stopAtCut() {
+        if (v.paused) return;
+        if (v.currentTime >= end - .025) v.pause();
+        else timer = requestAnimationFrame(stopAtCut);
+      }
+      v.addEventListener('playing', () => {
+        state('暂停', true);
+        cancelAnimationFrame(timer);
+        stopAtCut();
+      });
+      v.addEventListener('pause', () => {
+        if (!v.error) state(v.currentTime >= end - .15 ? '重播' : '继续');
+      });
+      v.addEventListener('error', () => {
+        v.hidden = true;
+        state('打开完整实机');
+      });
+      btn.append(v);
+      return v;
+    }
+    btn.addEventListener('click', () => {
+      if (!video) video = createClip();
+      if (video.error) {
+        document.querySelector('.film').click();
+        return;
+      }
+      if (!video.paused) { video.pause(); return; }
+      if (video.currentTime < first || video.currentTime >= end - .15) video.currentTime = first;
+      state('载入中…');
+      video.play().catch(error => {
+        if (error.name !== 'AbortError') state(video.error ? '打开完整实机' : '重新播放');
+      });
+    });
+  }
+
+  function caption(el, title, copy) {
+    const text = el.closest('.leaf').querySelector('.writing');
+    const heading = text.querySelector('h2');
+    const paragraph = text.querySelector('p');
+    if (!heading.dataset.initial) {
+      heading.dataset.initial = heading.textContent;
+      paragraph.dataset.initial = paragraph.innerHTML;
+      text.setAttribute('aria-live', 'polite');
+    }
+    heading.textContent = title || heading.dataset.initial;
+    if (copy) paragraph.textContent = copy;
+    else paragraph.innerHTML = paragraph.dataset.initial;
+  }
+  const rooms = {
+    one:['角落的 1','左上角只挨着三间矿室。宝箱和中心都看清了，唯一的雷，只能在它右手边。'],
+    mine:['插了旗，雷还在','旗子帮人记住判断，走进去照样会受伤。中间写着 2，光标出这里还不够。'],
+    exit:['明明只差一步','右上角的信标伸手可及，可门只开在四面。上边有雷，从右边绕就得先过怪物这一关。'],
+    box:['左边有个箱子','「箱子归你，风险也归你。」调度台 A-7 说得轻巧。多拿一件失物，回信标的路也就多走一段。'],
+    two:[],
+    foe:['这间确实没雷','数字只管雷房，怪物不在它的账上。右边是去信标的近路，赶时间的人也得看看自己还剩多少血。'],
+    desk:['走进左下角，再回头','从这里到信标，得走回宝箱，再穿过中间的矿室。把来路也算进去，才知道这一趟要走多远。'],
+    end:['两面旗，正好','如果上下两间都判对了，中间的 2 就用完了。左右都能走，哪边更值得走？'],
+    corner:['这只怪物算不算？','右下角的 1，指向左边插旗的那一间。再凶的怪物也不会让这个数字变成 2。']
+  };
+  const tiles = notebook.querySelectorAll('[data-room]');
+  for (const tile of tiles) tile.onclick = () => {
+    tiles.forEach(t => t.setAttribute('aria-pressed', tile === t));
+    caption(tile, ...rooms[tile.dataset.room]);
+  };
+  const trade = notebook.querySelector('.trade');
+  if (trade) trade.onclick = () => {
+    const chest = trade.getAttribute('aria-pressed') === 'false';
+    trade.setAttribute('aria-pressed', chest);
+    trade.querySelectorAll('img').forEach((image,i) => image.hidden = i !== Number(chest));
+    trade.querySelector('span').textContent = chest ? '回到信标' : '再开一个箱子';
+    if (chest) caption(trade,'箱子到手，该往回走了？','眼前的东西已经进了背包，还没进仓库。我想让玩家在拾取之后，再算一次回去的路有多长。');
+    else caption(trade);
+  };
+  const relic = notebook.querySelector('.relic');
+  if (relic) relic.onclick = () => {
+    const open = relic.getAttribute('aria-expanded') === 'false';
+    relic.setAttribute('aria-expanded', open);
+    relic.querySelector('span').textContent = open ? '翻回扉页' : '翻到最后一页';
+    if (open) caption(relic,'出发前，请务必记住来时的路。','返程路线原载于《活页图》最后一页。');
+    else caption(relic);
+  };
+  const paths = notebook.querySelectorAll('[data-path]');
+  for (const btn of paths) btn.onclick = () => {
+    paths.forEach(t => t.setAttribute('aria-pressed',btn === t));
+    const image = btn.closest('.choose').querySelector('img');
+    image.src = '../art/' + btn.dataset.path + '.png';
+    if (btn.dataset.path === 'open') {
+      image.alt = '1 号上移，8 号船左侧航道畅通';
+      caption(btn,'还能走，最短 7 步','1 号向上挪了一格，底部的 8 号就能直接离港。右侧这几艘船还有彼此让路的余地。');
+    } else {
+      image.alt = '3 号左移，求解器判定无解';
+      caption(btn,'能动，也会是死局','3 号往左一停，挡住了 6 号。2、6、3、1 号首尾相堵，哪一艘都出不去。');
+    }
+  };
+})();

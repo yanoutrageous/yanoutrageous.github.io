@@ -1,12 +1,109 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>引渡 · 彼岸旧梦 · YAN</title>
-<meta name="description" content="用一次切界同时改变地形和队首。"><link rel="icon" href="../art/mark.svg">
-<link rel="stylesheet" href="library.css"></head>
-<body class="folio ferry"><a class="skip-link" href="#main">跳到正文</a>
-<header class="bar"><div class="frame"><a href="../index.html" class="wordmark" aria-label="YAN 作品集首页"><img src="../art/mark.svg" width="26" height="26" alt="">YAN</a><nav aria-label="主导航"><a href="../index.html">主页</a><a href="index.html" aria-current="page">作品目录</a><a href="experience.html">个人经历</a><a href="plans.html">策划案</a><a href="resume.html">简历</a></nav></div></header>
-<main id="main"><div class="frame case">
- <div class="crumb"><a href="index.html">作品目录</a>　/　<a href="index.html?c=1">游戏与原型</a></div>
- <div class="covergrid picture"><div><div class="ey">2026.12　·　队长兼主策</div><h1>引渡 · 彼岸旧梦</h1><p>带队用 <strong>21 天</strong>完成像素解谜游戏。按下空格，断桥接通，<strong>队尾变成领队</strong>。</p><div class="go"><a href="../play/ferry.html" target="_blank" rel="noopener noreferrer">试玩 v1.3 <span aria-hidden="true">↗</span></a><a href="../reels/ferry.mp4" target="_blank" rel="noopener noreferrer">实机演示 · 2 分 20 秒 <span aria-hidden="true">↗</span></a></div></div><img src="../art/ferry-7.jpg" alt="引渡 · 彼岸旧梦 · 实机画面"></div>
- <div class="storybody"><a class="backdrop" href="../showcase.html#ferry">← 返回作品体验</a><details open><summary>一个按键，两处变化</summary><p>桥断在脚下时，玩家最容易想到换个世界。按下空格，桥接上了，队伍也掉头了。<strong>新领队如果离桥太远</strong>，一座完好的桥仍然过不去。</p></details><details><summary>让玩家先学会回头看</summary><p>第一章，先用整支队伍<strong>连通两束彼岸花</strong>。到了四季后院，同一空间出现不同季节。第二章再引入切界，让玩家开始为队尾规划下一步。</p></details><details><summary>21 天的团队制作</summary><p>我担任队长兼主策，围绕移动、队形和切界组织关卡，用 AI 辅助搭建可玩的原型。<strong>方向键或 WASD 移动，空格切界</strong>，Z 回退，R 重来。</p></details><div class="pair"><figure><img src="../art/ferry-5.jpg" alt="四季后院"><figcaption>同一座院子里的四季</figcaption></figure><figure><img src="../art/ferry-9.jpg" alt="断桥"><figcaption>水面浮出的虚桥</figcaption></figure></div></div><div class="next"><a href="index.html">← 作品目录</a><a href="graytail.html">同类项目　灰尾回收 →</a></div></div></main><footer class="base"><div class="frame"><a href="../index.html">← 作品集首页</a><a href="../credits.html">制作与素材来源</a><a href="#main">回到顶部 ↑</a></div></footer>
-</body></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1419">
+<title>引渡 · 彼岸旧梦 · 舒俊彦</title>
+<link rel="icon" href="../art/mark.svg">
+<link rel="preload" href="../art/song.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../portfolio.css">
+<script src="../site.js" defer></script>
+<script src="../portfolio.js" defer></script>
+</head>
+<body class="journal red">
+<a class="skip-link" href="#notes">跳到手记</a>
+<header class="bar" id="top">
+  <div class="frame">
+    <a href="../index.html" class="wordmark" aria-label="YAN 作品集首页"><img src="../art/mark.svg" width="32" height="36" alt="">YAN</a>
+    <nav aria-label="主导航">
+      <a href="../index.html">主页</a>
+      <a href="index.html" aria-current="page">作品目录</a>
+      <a href="experience.html">个人经历</a>
+      <a href="plans.html">策划案</a>
+      <a href="resume.html">简历</a>
+    </nav>
+  </div>
+</header>
+<main class="frame log" id="main">
+  <header class="identity">
+    <div><h1>引渡 <span>彼岸旧梦</span></h1><p>队长兼主策 <span>21 天团队创作 · 2026.12</span></p></div>
+    <div class="actions"><a class="fill" href="https://chengjiangzi.cn/DreamsOfTheFarShore/" target="_blank" rel="noopener noreferrer" title="在新窗口打开《引渡 · 彼岸旧梦》">进入游戏 <span aria-hidden="true">↗</span></a><a class="film" href="../reels/ferry.mp4" data-open="引渡 · 彼岸旧梦"><i></i>实机 <em>2:20</em></a></div>
+  </header>
+  <section class="sketch" id="notes" aria-label="设计手记">
+    <nav aria-label="手记章节" class="leaves">
+      <a href="#light" aria-current="step"><span>1</span>提灯</a>
+      <a href="#trail"><span>2</span>连花</a>
+      <a href="#year"><span>3</span>四季</a>
+      <a href="#reverse"><span>4</span>切界</a>
+      <a href="#part"><span>5</span>望台</a>
+      <a href="#bridge"><span>6</span>断桥</a>
+    </nav>
+    <div class="pages">
+      <article id="light" class="leaf">
+        <div class="illustration"><button type="button" class="clip" data-in="0.6" data-out="15.1" data-reel="../reels/ferry.mp4" aria-label="看序章 · 提灯人醒来，走向河岸"><img src="../art/lantern.webp" alt="提灯人醒来，走向河岸" width="1120" height="630"><span class="clip-cue"><i></i><span>看序章</span></span></button></div>
+        <div class="writing">
+          <h2>灯先亮，人再醒来</h2>
+          <p>一个替别人引路的人，自己什么都不知道。开场时，灯在手边，雾只让你看见几步远。<strong>先提灯，再找路。</strong></p>
+          <details><summary>为什么拿掉开关灯的按键？</summary><p>最早有一颗开灯键。和切界叠起来，玩家走到一处陌生地形就得试四种组合。我把明暗变化交给场景，让玩家把注意力留给路和身边的人。</p></details>
+        </div>
+      </article>
+      <article id="trail" class="leaf">
+        <div class="illustration"><button type="button" class="clip" data-in="34.1" data-out="47.48" data-reel="../reels/ferry.mp4" aria-label="看连花与回退 · 老宅前院，连起两簇彼岸花"><img loading="lazy" decoding="async" src="../art/courtyard.webp" alt="老宅前院，连起两簇彼岸花" width="1120" height="630"><span class="clip-cue"><i></i><span>看连花与回退</span></span></button></div>
+        <div class="writing">
+          <h2>让走过的路开花</h2>
+          <p>走上第一朵花，身后亮起一条花路。队尾一离开起点，花就暗下去。<strong>走过的路，也成了尺子。</strong></p>
+          <details><summary>什么时候让孩子开口？</summary><p>第一次断开，先让花暗下去。第二次，等玩家停下来，跟在后面的孩子才说「我一走开，花就暗了。」我把解法藏在了他站的位置。</p></details>
+        </div>
+      </article>
+      <article id="year" class="leaf">
+        <div class="illustration"><button type="button" class="clip" data-in="53.62" data-out="65.45" data-reel="../reels/ferry.mp4" aria-label="走过后院 · 同一树干伸进春夏秋冬四个院子"><img loading="lazy" decoding="async" src="../art/seasons.webp" alt="同一树干伸进春夏秋冬四个院子" width="1120" height="630"><span class="clip-cue"><i></i><span>走过后院</span></span></button></div>
+        <div class="writing">
+          <h2>一棵树，四个季节</h2>
+          <p>春芽、浓荫、黄叶和薄雪，长在同一棵树上。跟着孩子穿过几道雾，<strong>一圈就走完了一年。</strong></p>
+          <details><summary>树为什么长在院子正中？</summary><p>穿雾会改变位置。我想给玩家留一个始终认得出的参照物。枝条指向四季，树冠还得让开魂火和雾口，让路线读得清。</p></details>
+        </div>
+      </article>
+      <article id="reverse" class="leaf">
+        <div class="illustration"><button type="button" class="clip" data-in="79.28" data-out="86.5" data-reel="../reels/ferry.mp4" aria-label="切界 · 竹林地灵坛，切界时队首与队尾互换"><img loading="lazy" decoding="async" src="../art/bamboo.webp" alt="竹林地灵坛，切界时队首与队尾互换" width="1120" height="630"><span class="clip-cue"><i></i><span>切界</span></span></button></div>
+        <div class="writing">
+          <h2>换你来带路</h2>
+          <p>按下空格，山路由暖转冷，<strong>队尾的青年走到了最前面</strong>。上一章是我带着孩子走。这次，同行的人也能带我走。</p>
+          <details><summary>出了门，谁走在前面？</summary><p>我给门外留了一段宽阶。两人都跨过门槛，山路才恢复暖色。如果青年走在前面，他会侧身让出半步，把带路的位置还给提灯人。</p></details>
+        </div>
+      </article>
+      <article id="part" class="leaf">
+        <div class="illustration"><button type="button" class="clip" data-in="99.6" data-out="106.5" data-reel="../reels/ferry.mp4" aria-label="看望台告别 · 山间望台，青年停步，提灯人回头"><img loading="lazy" decoding="async" src="../art/overlook.webp" alt="山间望台，青年停步，提灯人回头" width="1120" height="630"><span class="clip-cue"><i></i><span>看望台告别</span></span></button></div>
+        <div class="writing">
+          <h2>望台上，少了一步</h2>
+          <p>一路上，我走一步，青年也跟一步。到了断栏边，<strong>我往前走，他却停住了。</strong></p>
+          <details><summary>为什么留一段独自下山的路？</summary><p>我把镜头拉远，让青年、下山的石阶和远处的断桥同时入画。刚才解谜还得回头找队尾，现在沿原路走下去，身后空了。</p></details>
+        </div>
+      </article>
+      <article id="bridge" class="leaf">
+        <div class="illustration"><button type="button" class="clip" data-in="111.85" data-out="123.42" data-reel="../reels/ferry.mp4" aria-label="切界过桥 · 忘川断桥，切界后踏着水月虚桥过河"><img loading="lazy" decoding="async" src="../art/bridge.jpg" alt="忘川断桥，切界后踏着水月虚桥过河" width="1120" height="630"><span class="clip-cue"><i></i><span>切界过桥</span></span></button></div>
+        <div class="writing">
+          <h2>人走了，灯还在</h2>
+          <p>断桥前，只剩提灯人。再按一次<strong>切界</strong>，水里的月影铺成了脚下能走的路。</p>
+          <details><summary>为什么又回到这条河？</summary><p>我把老宅、上山、下山和断桥接在同一张地图上。玩家再见到彼岸花和旧灯，就能认出这是醒来的地方。熟悉的路，走第二遍时已经不同了。</p></details>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="history">
+    <h2>制作记录</h2>
+    <div class="timeline">
+      <details><summary><b>我负责的部分</b><span>玩法 · 关卡 · 叙事演出</span></summary><div><p>作为队长兼主策，我用可玩的原型推敲队列规则，画出关卡路线，细化角色站位、视线和停顿，再与程序、美术和音频成员一起对照实机调整。AI 参与了原型搭建。</p></div></details>
+      <details><summary><b>试玩与操作</b><span>网页版 · 站内备份</span></summary><div><p>方向键或 WASD 移动，空格切界，Z 回退，R 重来。手机可使用画面上的方向键。</p><div class="links"><a href="../play/ferry.html" data-open="引渡 · 彼岸旧梦" data-tip="方向键移动 · 空格切界 · Z 回退">站内试玩</a><a href="../play/ferry.html" target="_blank" rel="noopener">独立窗口 ↗</a></div></div></details>
+    </div>
+  </section>
+  <nav class="next" aria-label="作品导航"><a href="index.html">← 作品目录</a><a href="graytail.html">灰尾回收 →</a></nav>
+</main>
+<footer class="base"><div class="frame">
+  <span class="credit">本网页采用 Vibe Coding 的形式制作</span>
+  <a href="../index.html">作品集首页</a><a href="../credits.html">制作与素材来源</a><a href="#top">回到顶部 ↑</a>
+</div></footer>
+</body>
+</html>

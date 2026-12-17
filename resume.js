@@ -1,57 +1,79 @@
-// Keep direct links to the former full-screen showcase working.
-function followLegacyLink() {
-  if (['#ferry','#harbor','#ashtail','#archive','#notes','#about'].includes(location.hash)) {
-    location.replace('showcase.html' + location.hash);
-  }
-}
-followLegacyLink();
-window.addEventListener('hashchange', followLegacyLink);
+(() => {
+  const cover = document.querySelector('.cover');
+  const buttons = [...cover.querySelectorAll('[data-show]')];
+  const scenes = cover.querySelectorAll('[data-scene]');
+  const names = buttons.map(b => b.dataset.show);
+  const focusMode = document.body.classList.contains('showcase');
 
-const player = document.querySelector('dialog');
-const media = document.querySelector('#media');
-for (const link of document.querySelectorAll('[data-open]')) {
-  link.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || !player.showModal) return;
-    event.preventDefault();
-    const video = link.pathname.endsWith('.mp4');
-    const node = document.createElement(video ? 'video' : 'iframe');
-    node.src = link.href;
-    node.title = link.dataset.open;
-    if (video) {
-      node.controls = true;
-      node.playsInline = true;
-    } else {
-      node.allowFullscreen = true;
+  function select(name, remember = true) {
+    if (!names.includes(name)) name = focusMode ? 'ferry' : 'ashtail';
+    cover.dataset.world = name;
+    buttons.forEach(button => button.setAttribute('aria-pressed', button.dataset.show === name));
+    scenes.forEach(scene => scene.hidden = scene.dataset.scene !== name);
+    if (!remember || location.protocol === 'file:') return;
+    const url = new URL(location.href);
+    if (focusMode) url.hash = name;
+    else {
+      url.hash = '';
+      if (name === 'ashtail') url.searchParams.delete('work');
+      else url.searchParams.set('work', name);
     }
-    player.querySelector('strong').textContent = node.title;
-    player.querySelector('span').textContent = link.dataset.tip || '';
-    player.querySelector('a').href = link.href;
-    media.replaceChildren(node);
-    player.showModal();
-    if (video) node.play().catch(() => {});
-    else node.focus();
-  });
-}
-player.querySelector('button').onclick = () => player.close();
-player.onclose = () => media.replaceChildren();
+    history.replaceState(null, '', url);
+  }
 
-const board = document.querySelector('#board');
-const answer = document.querySelector('#answer');
-const retry = document.querySelector('#retry');
-const moves = document.querySelectorAll('[data-ship]');
-const start = [board.src, board.alt, answer.textContent];
-// These are snapshots of the sample board after each move, checked in the solver.
-const outcomes = {
-  1: ['art/open.png', '1 号船上移后的棋盘', '航道打开了。1 号船向上移动，剩下 7 步可以清场。'],
-  3: ['art/blocked.png', '3 号船左移后的棋盘', '陷入死局。3 号船向左停下后，剩下的船无法全部离场。']
-};
-function showMove(ship) {
-  const [src, alt, text] = outcomes[ship] || start;
-  board.src = src;
-  board.alt = alt;
-  answer.textContent = text;
-  moves.forEach(button => button.setAttribute('aria-pressed', button.dataset.ship === ship));
-  retry.disabled = !ship;
-}
-moves.forEach(button => button.onclick = () => showMove(button.dataset.ship));
-retry.onclick = () => { showMove(null); moves[0].focus(); };
+  function route() {
+    const hash = location.hash.slice(1);
+    const old = {archive:'index', about:'experience', 'about-me':'experience', notes:'index', graytail:'graytail', internship:'ship-jam'};
+    if (!focusMode && ['board','retry','answer'].includes(hash)) {
+      select('harbor');
+      return;
+    }
+    if (Object.hasOwn(old,hash)) {
+      location.replace('projects/' + old[hash] + '.html');
+      return;
+    }
+    if (focusMode && new URLSearchParams(location.search).get('note') === '1') {
+      const page = {ashtail:'graytail',harbor:'ship-jam',ferry:'ferry'};
+      location.replace('projects/' + (Object.hasOwn(page,hash) ? page[hash] : 'ferry') + '.html#notes');
+      return;
+    }
+    if (!focusMode && names.includes(hash)) {
+      location.replace('showcase.html' + location.search + location.hash);
+      return;
+    }
+    select(focusMode ? hash : new URLSearchParams(location.search).get('work'), false);
+  }
+  route();
+  window.addEventListener('hashchange', route);
+  buttons.forEach(button => button.addEventListener('click', () => select(button.dataset.show)));
+  function step(direction) {
+    const i = (names.indexOf(cover.dataset.world) + direction + names.length) % names.length;
+    select(names[i]);
+    if (buttons.includes(document.activeElement)) buttons[i].focus({preventScroll:true});
+  }
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return;
+    if (cover.getBoundingClientRect().bottom < innerHeight * .55) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      step(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+  let start;
+  cover.addEventListener('touchstart', e => {
+    start = e.touches.length === 1 && !e.target.closest('.board') ? e.touches[0] : null;
+  }, {passive:true});
+  cover.addEventListener('touchend', e => {
+    if (!start) return;
+    const end = e.changedTouches[0], dx = start.clientX - end.clientX;
+    if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(start.clientY - end.clientY) * 1.6) step(Math.sign(dx));
+    start = null;
+  }, {passive:true});
+
+  const sparks = cover.querySelector('.sparks');
+  for (let i = 1; i < 30; i++) {
+    const dust = document.createElement('i');
+    dust.style.cssText = `--s:${i*i%5+1}px;--time:${6+i%7}s;left:${i*37%83+6}%;top:${i*i*29%74+7}%;animation-delay:-${i*1.7}s`;
+    sparks.append(dust);
+  }
+})();
