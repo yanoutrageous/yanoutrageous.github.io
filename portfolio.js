@@ -46,20 +46,9 @@
   window.addEventListener('hashchange', () => {
     if (!location.hash || links.some(a => a.hash === location.hash)) show(location.hash);
   });
-  let touch;
-  notebook.addEventListener('touchstart', e => {
-    touch = e.touches.length === 1 && !e.target.closest('.plot,.tiles,.leaves,input,.takes,.crossing') ? e.touches[0] : null;
-  }, {passive:true});
-  notebook.addEventListener('touchcancel', () => touch = null, {passive:true});
-  notebook.addEventListener('touchend', e => {
-    if (!touch) return;
-    const dx = touch.clientX - e.changedTouches[0].clientX;
-    const dy = touch.clientY - e.changedTouches[0].clientY;
-    if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy)*1.7) {
-      select(links.findIndex(link => link.hasAttribute("aria-current")) + Math.sign(dx));
-    }
-    touch = null;
-  }, {passive:true});
+  swipePages(notebook, '.plot,.tiles,.leaves,input,.takes,.crossing', step => {
+    select(links.findIndex(link => link.hasAttribute('aria-current')) + step);
+  });
 
   // The two key prompts appear in the captured game frames.
   document.addEventListener('keydown', e => {

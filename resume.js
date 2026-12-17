@@ -64,18 +64,7 @@
       step(event.key === 'ArrowLeft' ? -1 : 1);
     }
   });
-  let start;
-  cover.addEventListener('touchstart', e => {
-    start = e.touches.length === 1 && !e.target.closest('.board') ? e.touches[0] : null;
-  }, {passive:true});
-  cover.addEventListener('touchend', e => {
-    if (!start) return;
-    const end = e.changedTouches[0], dx = start.clientX - end.clientX;
-    if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(start.clientY - end.clientY) * 1.6) step(Math.sign(dx));
-    start = null;
-  }, {passive:true});
-
-  cover.addEventListener('touchcancel', () => start = null, {passive:true});
+  swipePages(cover, '.board', step);
 
   const sparks = cover.querySelector('.sparks');
   for (let i = 1; i < 30; i++) {

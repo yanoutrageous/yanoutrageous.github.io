@@ -80,6 +80,30 @@ function rememberLocation(url, push = false) {
   }
 }
 
+// Claim a deliberate horizontal swipe only. Leave links, vertical scroll and zoom to the browser.
+function swipePages(area, exclude, step) {
+  let start;
+  area.addEventListener('touchstart', e => {
+    const canSwipe = e.touches.length === 1 && !(window.visualViewport?.scale > 1) && !e.target.closest(exclude);
+    start = canSwipe ? e.touches[0] : null;
+  }, {passive:true});
+  area.addEventListener('touchmove', e => {
+    if (!start) return;
+    const dx = Math.abs(start.clientX - e.touches[0].clientX);
+    const dy = Math.abs(start.clientY - e.touches[0].clientY);
+    if (dy > 10 && dy > dx) start = null;
+    else if (dx > 8 && dx > dy * 1.6 && e.cancelable) e.preventDefault();
+  }, {passive:false});
+  area.addEventListener('touchcancel', () => start = null, {passive:true});
+  area.addEventListener('touchend', e => {
+    if (!start) return;
+    const dx = start.clientX - e.changedTouches[0].clientX;
+    const dy = start.clientY - e.changedTouches[0].clientY;
+    start = null;
+    if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy)*1.65) step(Math.sign(dx));
+  }, {passive:true});
+}
+
 // A shared underline travels with the active item, even after the font or viewport changes.
 function movingLine(nav) {
   const update = () => {
