@@ -254,19 +254,10 @@ summary::-webkit-details-marker{display:none}
 .plan{display:grid;grid-template:repeat(5,1fr)/repeat(5,1fr);width:48cqw;aspect-ratio:1;gap:1.25cqw}
 .short .plan{grid-template:repeat(2,1fr)/repeat(3,1fr);aspect-ratio:1.5}
 .room{position:relative;display:grid;place-items:center;border:1px solid #91b7be29;border-radius:3px;color:var(--text);background:#25414a75;opacity:.45;transition:opacity .2s,border-color .2s,background-color .2s}
-.room:before{content:"";position:absolute;width:64%;height:64%;background:var(--mark) center/contain no-repeat;image-rendering:pixelated}
+.illustration .room img{position:absolute;width:64%;height:64%;image-rendering:pixelated}
+.room[data-symbol] img{opacity:0}
+.room[data-symbol]:before{content:attr(data-symbol);font:clamp(12px,2.8cqw,22px)/1 var(--sans)}
 .room.digit{font:clamp(14px,3.4cqw,31px)/1 var(--pixel);color:#bbebe5}
-.room.digit:before{display:none}
-.room.start{--mark:url(art/miner.png)}
-.room.exit{--mark:url(art/exit.png)}
-.room.spike{--mark:url(art/spike.png)}
-.room.trader{--mark:url(art/trader.png)}
-.room.dice{--mark:url(art/dice.png)}
-.room.altar{--mark:url(art/altar.png)}
-.room.trap{--mark:url(art/trap.png)}
-.room.flag{--mark:url(art/flag.png)}
-.room.chest{--mark:url(art/chest.png)}
-.room.monster{--mark:url(art/monster.png)}
 .room.visited{opacity:1;border-color:#ffcf84a6;background:#64482582;box-shadow:0 0 1.5cqw #ffaf4718}
 .room.visited.spike{background:#73262299;border-color:#ec856b}
 .room.spike:nth-child(19):not(.visited){border:1px dashed #ee987e;opacity:.8}

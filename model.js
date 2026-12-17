@@ -98,7 +98,16 @@
     plan.replaceChildren(...(training ? full : first).map(room => {
       const cell = document.createElement('span');
       cell.className = 'room ' + (titles[room] ? room : 'digit');
-      cell.textContent = titles[room] ? '' : room;
+      if (titles[room]) {
+        // Keep the room readable even before its original pixel icon arrives.
+        const icon = new Image();
+        icon.alt = '';
+        icon.loading = 'lazy';
+        cell.dataset.symbol = room === 'flag' ? '旗' : titles[room][0];
+        icon.onload = () => delete cell.dataset.symbol;
+        icon.src = '../art/' + (room === 'start' ? 'miner' : room) + '.png';
+        cell.append(icon);
+      } else cell.textContent = room;
       return cell;
     }));
     draw();
