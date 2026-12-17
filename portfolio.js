@@ -17,7 +17,10 @@
   function select(i) {
     const link = links[(i + links.length) % links.length];
     show(link.hash);
-    if (location.protocol !== 'file:') history.replaceState(null, '', link.hash);
+    if (location.protocol === 'file:' || location.hash === link.hash) return;
+    // WebKit can throttle history during rapid chapter changes. Keep reading usable.
+    try { history.replaceState(null, '', link.hash); }
+    catch (error) { if (error.name !== 'SecurityError') throw error; }
   }
   links.forEach((a, i) => {
     a.addEventListener('click', e => {
@@ -64,13 +67,18 @@
       const v = document.createElement('video');
       v.playsInline = true;
       v.muted = true;
-      v.src = btn.dataset.reel + '#t=' + first + ',' + end;
+      // A plain MP4 URL also works in WebKit builds that reject temporal fragments.
+      v.addEventListener('loadedmetadata', () => { v.currentTime = first; }, {once:true});
+      v.src = btn.dataset.reel;
       let timer;
       function stopAtCut() {
         if (v.paused) return;
         if (v.currentTime >= end - .025) v.pause();
         else timer = requestAnimationFrame(stopAtCut);
       }
+      v.addEventListener('timeupdate', () => {
+        if (v.currentTime >= end && !v.paused) v.pause();
+      });
       v.addEventListener('playing', () => {
         state('暂停', true);
         cancelAnimationFrame(timer);
@@ -93,7 +101,7 @@
         return;
       }
       if (!video.paused) { video.pause(); return; }
-      if (video.currentTime < first || video.currentTime >= end - .15) video.currentTime = first;
+      if (video.readyState && (video.currentTime < first || video.currentTime >= end - .15)) video.currentTime = first;
       state('载入中…');
       video.play().catch(error => {
         if (error.name !== 'AbortError') state(video.error ? '打开完整实机' : '重新播放');
