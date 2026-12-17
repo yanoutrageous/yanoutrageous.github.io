@@ -36,15 +36,17 @@
   <section class="sketch" id="notes" aria-label="设计手记">
     <nav aria-label="手记章节" class="leaves">
       <a href="#read" aria-current="step"><span>1</span>读数</a>
-      <a href="#start"><span>2</span>出勤</a>
-      <a href="#price"><span>3</span>取舍</a>
-      <a href="#timing"><span>4</span>节奏</a>
-      <a href="#souvenir"><span>5</span>藏品</a>
+      <a href="#start"><span>2</span>教学</a>
+      <a href="#timing"><span>3</span>节奏</a>
+      <a href="#price"><span>4</span>去留</a>
+      <a href="#savings"><span>5</span>兑付</a>
+      <a href="#souvenir"><span>6</span>背包</a>
     </nav>
     <div class="pages">
       <article id="read" class="leaf">
-        <div class="illustration"><div class="mine-map">
-          <img src="../art/dungeon.webp" width="1584" height="1169" alt="中心数字 2，上下是雷房，左右分别是宝箱和怪物，右上是撤离信标">
+        <div class="illustration">
+          <div class="mine-map">
+          <img loading="lazy" fetchpriority="high" src="../art/dungeon.webp" width="1584" height="1169" alt="中心数字 2，上下是雷房，左右分别是宝箱和怪物，右上是撤离信标">
           <div class="tiles" role="group" aria-label="点选矿室">
             <button data-room="one" aria-label="左上数字 1" aria-pressed="false"></button>
             <button data-room="mine" aria-label="上方旗帜" aria-pressed="false"></button>
@@ -55,33 +57,45 @@
             <button data-room="desk" aria-label="左下工作台" aria-pressed="false"></button>
             <button data-room="end" aria-label="下方旗帜" aria-pressed="false"></button>
             <button data-room="corner" aria-label="右下数字 1" aria-pressed="false"></button>
+            <svg class="footsteps" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1"/></svg>
           </div>
           <span class="tap">点一间矿室</span>
-        </div></div>
+        </div>
+        </div>
         <div class="writing">
           <h2>没雷，就安全吗？</h2>
-          <p>中间的 <strong>2</strong> 表示周围八间矿室里有两间埋了雷。上下两面旗都插对了，左右两扇门就都能走。</p>
-          <details><summary>看八间，为什么只能走四面？</summary><p>我保留了扫雷里斜角也算数的规则，门却只开在上下左右。右上角就是信标，要过去，先得从怪物身边借道。</p></details>
+          <p>中心的 <strong>2</strong> 数了周围八间房。两面旗都插对了，左右就都没雷。要先开箱，还是直奔信标？</p>
+          <details><summary>数八间，为什么只开四扇门？</summary><p>斜角算得出，走不过去。我把信标放在右上角，你已经看见出口，却得先想好，值不值得从怪物身边借道。</p></details>
         </div>
       </article>
       <article id="start" class="leaf">
-        <div class="illustration"><button type="button" class="clip" data-in="5.62" data-out="16.22" data-reel="../reels/ashtail.mp4" aria-label="看新手引导 · 首次出勤，插旗后查看扫描图"><img loading="lazy" decoding="async" src="../art/tutorial.webp" alt="首次出勤，插旗后查看扫描图" width="1120" height="630"><span class="clip-cue"><i></i><span>看新手引导</span></span></button></div>
-        <div class="writing">
-          <h2>先把地图缩到六间房</h2>
-          <p>第一次下井，扫描仪先替你插好一面黄旗。图上只有 <strong>3 × 2</strong> 间房，附近唯一的雷已经找到了。剩下的路，自己挑。</p>
-          <details><summary>这一面旗教了什么？</summary><p>我希望玩家看到「1」就能对上那面旗。走到岔口，右边是箱子，下面是怪物。避开雷以后才发现，同样安全的两条路，代价完全不同。<a href="../art/scanner.webp" target="_blank" rel="noopener">查看扫描图 ↗</a></p></details>
+        <div class="illustration study">
+          <button type="button" class="clip" data-in="5.62" data-out="16.22" data-reel="../reels/ashtail.mp4" aria-label="看出勤 · 首次出勤，扫描仪标记雷房，玩家打开地图选路"><img loading="lazy" decoding="async" src="../art/tutorial.webp" alt="首次出勤，扫描仪标记雷房，玩家打开地图选路" width="1120" height="630"><span class="clip-cue"><i></i><span>看出勤</span></span></button>
+          <div class="lesson" hidden>
+            <div class="plan" role="img" aria-label="固定教学地图"></div>
+            <div class="itinerary">
+              <span class="lesson-size">5 × 5 教学</span>
+              <div class="course" aria-live="polite"></div>
+              <label class="routes"><span>路线 <b>1</b> / 70</span>
+                <input type="range" min="1" max="70" value="1" aria-label="拖动或按方向键，切换八步最短路线">
+              </label>
+            </div>
+          </div>
+          <div class="takes" role="group" aria-label="教学图对照" hidden>
+            <button type="button" data-lesson="full" aria-pressed="true">完整教学</button>
+            <button type="button" data-lesson="first" aria-pressed="false">首次出勤</button>
+            <button type="button" class="another">再踩一颗</button>
+          </div>
         </div>
-      </article>
-      <article id="price" class="leaf">
-        <div class="illustration"><button class="trade" type="button" aria-pressed="false"><img loading="lazy" decoding="async" src="../art/beacon.webp" width="1280" height="720" alt="抵达撤离信标"><img loading="lazy" decoding="async" src="../art/treasure.webp" width="1280" height="720" alt="在矿室打开宝箱，拾取物资" hidden><span class="clip-cue">再开一个箱子</span></button></div>
         <div class="writing">
-          <h2>信标亮了，还走吗？</h2>
-          <p>信标给了玩家<strong>随时离开的机会</strong>。来时开门是为了找路，现在多开一扇门，押上的是背包里已有的东西。</p>
-          <details><summary>找到出口后，为什么还能走？</summary><p>找到出口之前，玩家想的是「我能不能活着出去」。找到以后，我想让他自己问一句「旁边那个箱子，值不值得我再走一趟？」</p></details>
+          <h2>70 条路，同一堂课</h2>
+          <p>我把<strong>雷、事件、战斗、宝箱</strong>排成四道斜线。八步到出口，哪条路都得经过它们。开完箱，再遇到雷呢？</p>
+          <details><summary>为什么第一颗雷躲不掉？</summary><p>第一排雷，让玩家知道踩中是什么滋味。拿到箱子，我把第二排的两头挖空。同样走八步，40 条路会再踩一次，30 条可以绕开。<a href="../art/scanner.webp" target="_blank" rel="noopener">查看首次出勤扫描图 ↗</a></p></details>
         </div>
       </article>
       <article id="timing" class="leaf">
-        <div class="illustration"><div class="distribution">
+        <div class="illustration">
+          <div class="distribution">
   <div class="config" role="group" aria-label="切换隐藏出口数量">
     <span>隐藏出口</span>
     <button type="button" aria-pressed="true">1 个</button>
@@ -93,19 +107,69 @@
   <div class="scale"><span>1 间</span><span>25</span><span>50</span><span>75</span><span>100 间</span></div>
   <div class="legend"><span>10 × 10 地图 · 20 处雷房</span><span class="bin-info">每 5 间一组 · 共 2,000 次</span></div>
 </div>
-</div>
+
+        </div>
         <div class="writing">
-          <h2>第几间房，才有得选？</h2>
-          <p>同样是 <strong>10 × 10</strong> 的地图，隐藏出口从 1 个增至 3 个，找到第一个出口的平均探索量接近减半。</p>
-          <details><summary>模拟是怎么做的？</summary><p>每组用 2,000 个随机种子，固定 20 间雷房，按相邻房间逐步探索。柱高表示首次发现出口落在该区间的次数，虚线标的是平均值。<a href="../files/ashtail.xlsx" download>下载模型 ↓</a></p></details>
+          <h2>哪一刻开始贪心？</h2>
+          <p>没找到出口时，多开一扇门是为了活着出去。找到以后，再开一扇门就是<strong>自己想留下了。</strong></p>
+          <details><summary>为什么调出口数量？</summary><p>只调地图大小，找路和回程会一起变长。固定 10 × 10 和 20 处雷，改隐藏出口数，就能单看第一次有机会撤离的时点。每组模拟 2,000 次，虚线是均值。<a href="../files/ashtail.xlsx" download>下载模型 ↓</a></p></details>
+        </div>
+      </article>
+      <article id="price" class="leaf">
+        <div class="illustration study">
+          <button type="button" class="clip" data-in="30.55" data-out="38.87" data-reel="../reels/lua.mp4" aria-label="看原型 · 体素版首次出勤，抵达撤离信标"><img loading="lazy" decoding="async" src="../art/beacon.webp" width="1280" height="720" alt="体素版首次出勤，抵达撤离信标"><span class="clip-cue"><i></i><span>看原型</span></span></button>
+          <div class="takes" role="group" aria-label="从开箱到撤离" hidden>
+            <button type="button" aria-pressed="false" data-still="../art/treasure.webp" data-alt="首次出勤第三步，打开箱子，拾取物资" data-caption="这间房里，按一下就能把东西放进背包。可只要人还在矿井里，捡到了就不等于带回去了。">开箱</button>
+            <button type="button" aria-pressed="true" data-still="../art/beacon.webp">到信标</button>
+            <button type="button" aria-pressed="false" data-still="../art/settle.webp" data-alt="早期双人原型，确认框里并列结束作业和再捡一点" data-caption="代码里叫 cancel，我在按钮上写了「再捡一点」。已经拿了六件回收物，你会按哪颗？">原型对照</button>
+            <button type="button" class="outcome leave" data-still="../art/finish.webp" data-alt="双人原型训练工单结束，作业完成" data-caption="这次是训练工单，收益不入库。我想让人先走完一趟，从捡到第一件东西，到亲手按下「结束作业」。" aria-label="结束作业，查看这张训练工单的结算"></button>
+            <button type="button" class="outcome stay" data-still="../art/detour.webp" data-replay="../reels/detour.mp4" data-alt="另一局实录，回收员离开信标，重新打开扫描图" data-caption="另一局，回收员离开了信标。还是这张图，刚才在找出口，现在想找的是还有什么值得捡。" aria-label="再捡一点，查看另一局离开信标的实录"></button>
+          </div>
+        </div>
+        <div class="writing">
+          <h2>信标亮了，还走吗？</h2>
+          <p>从开箱到信标，只隔一扇门。我把线性闯关改成自由探索，<strong>走到出口也不自动结算。</strong>你还能回头。</p>
+          <details><summary>为什么写「再捡一点」？</summary><p>写「取消」，说的是关掉窗口。写「再捡一点」，你得想想背包里已经有了什么。录像是双人原型的训练工单，结算仅作演示。</p></details>
+        </div>
+      </article>
+      <article id="savings" class="leaf">
+        <div class="illustration">
+          <div class="vault">
+            <img loading="lazy" src="../art/savings.webp" alt="矿井里第二台猫耳储蓄机" width="680" height="680">
+            <div class="balance" aria-live="polite" aria-atomic="true">
+              <span>保底金币 <b>50</b></span>
+              <span>随身黑币 <b>0</b></span>
+            </div>
+          </div>
+          <div class="takes" role="group" aria-label="同一笔 100 黑币存款，在另一间储蓄房做选择">
+            <button type="button" data-cash="save" aria-pressed="true">留着保底</button>
+            <button type="button" data-cash="claim" aria-pressed="false">取回本息</button>
+          </div>
+        </div>
+        <div class="writing">
+          <h2>这 50 金币，还要吗？</h2>
+          <p>存下 100 黑币，先保住 50 金币。又遇见一台储蓄机，它肯还你 <strong>120 黑币</strong>。取吗？</p>
+          <details><summary>为什么取钱要收回保底？</summary><p>如果利息和保底都能拿，遇到第二台机器就只剩下领钱。我把它们绑在同一笔存款上。取出来，刚才已经安全的那一半就又押回去了。</p></details>
         </div>
       </article>
       <article id="souvenir" class="leaf">
-        <div class="illustration"><button class="relic" type="button" aria-expanded="false"><img loading="lazy" decoding="async" width="128" height="128" src="../art/loose-leaf.png" alt="藏品活页图"><span>翻到最后一页</span></button></div>
+        <div class="illustration">
+          <div class="pack">
+            <div class="weight" aria-live="polite" aria-atomic="true">负重 <b>20</b> / 20 <span>总价值 <b>60</b></span></div>
+            <div class="capacity" aria-hidden="true"></div>
+            <div class="finds" role="group" aria-label="点选藏品，装入或取出背包，数值依次为重量和基础价值">
+              <button type="button" aria-pressed="true"><img loading="lazy" alt="" width="128" height="128" src="../art/gear.png">完整齿轮<span>重<i>20</i> · 值<b>60</b></span></button>
+              <button type="button" aria-pressed="false"><img loading="lazy" alt="" width="128" height="128" src="../art/ruler.png">无刻尺<span>重<i>10</i> · 值<b>30</b></span></button>
+              <button type="button" aria-pressed="false"><img loading="lazy" alt="" width="128" height="128" src="../art/loose-leaf.png">活页图<span>重<i>8</i> · 值<b>32</b></span></button>
+              <button type="button" aria-pressed="false"><img loading="lazy" alt="" width="128" height="128" src="../art/key.png">无主钥<span>重<i>2</i> · 值<b>10</b></span></button>
+            </div>
+            <p role="status">点一下齿轮，腾出空间</p>
+          </div>
+        </div>
         <div class="writing">
-          <h2>活页图</h2>
-          <p>商家宣传“这书指的路像你的未来一样光明”，最后一页被撕了。</p>
-          <details><summary>这本书和撤离有什么关系？</summary><p>我把这句藏品描述放在游戏简介开头，结尾才提醒玩家记住回去的路。一次寻常的出勤须知，也能讲一个回收员的笑话。</p></details>
+          <h2>只剩 20 点负重</h2>
+          <p><strong>一枚齿轮</strong>刚好装满。换成同档的几件小东西，能带走更多吗？</p>
+          <details><summary>翻到《活页图》最后一页</summary><p>商家宣传“这书指的路像你的未来一样光明”，最后一页被撕了。<br>出发前，请务必记住来时的路。</p></details>
         </div>
       </article>
     </div>

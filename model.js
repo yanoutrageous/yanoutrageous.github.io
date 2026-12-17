@@ -42,3 +42,85 @@
   tabs.forEach((tab, i) => tab.onclick = () => display(i));
   display(0);
 })();
+
+// The maps use the room coordinates of the two M3.15 exercises.
+// A shortest route from one corner to the other only goes east or south.
+(() => {
+  const lesson = document.querySelector('.lesson');
+  const plan = lesson.querySelector('.plan');
+  const path = lesson.querySelector('input');
+  const modes = [...document.querySelectorAll('[data-lesson]')];
+  const full = ['start','2','spike','trader','monster',
+                '2','spike','altar','monster','chest',
+                'spike','dice','monster','chest','1',
+                'trap','monster','chest','spike','1',
+                'monster','chest','1','1','exit'];
+  const first = ['start','1','chest','flag','monster','exit'];
+  const titles = {start:'起点',spike:'雷房',trader:'旅商',altar:'祭坛',dice:'赌徒',trap:'机关',monster:'战斗',chest:'宝箱',exit:'撤离',flag:'已标雷房'};
+  const other = document.querySelector('.another');
+  const routes = [];
+  function visit(x, y, seen) {
+    const steps = [...seen,y*5+x];
+    if (x === 4 && y === 4) routes.push(steps);
+    if (x < 4) visit(x+1,y,steps);
+    if (y < 4) visit(x,y+1,steps);
+  }
+  visit(0,0,[]);
+  let training = true;
+  let route = 0;
+  let drill = 0;
+  function draw() {
+    const rooms = training ? full : first;
+    const indices = training ? routes[route] : (drill ? [0,1,4,5] : [0,1,2,5]);
+    const width = training ? 5 : 3;
+    const event = titles[rooms[indices[3]]];
+    const twice = training && indices.includes(18);
+    plan.setAttribute('aria-label', indices.map(i => titles[rooms[i]] || '数字 '+rooms[i]).join('，'));
+    const outline = lesson.querySelector('.course');
+    outline.textContent = training ? event + ' · ' + (twice ? '踩雷两次' : '踩雷一次') : (drill ? '下门 · 战斗' : '右门 · 宝箱');
+    other.textContent = training ? (twice ? '绕开它' : '再踩一颗') : (drill ? '改走右门' : '改走下门');
+    path.value = route+1;
+    lesson.querySelector('b').textContent = route+1;
+    for (const [i,cell] of [...plan.children].entries()) {
+      const step = indices.indexOf(i);
+      cell.classList.toggle('visited', step >= 0);
+      const direction = indices[step+1]-i;
+      cell.classList.toggle('east', step >= 0 && direction === 1);
+      cell.classList.toggle('south', step >= 0 && direction === width);
+    }
+  }
+  function setup(large) {
+    training = large;
+    modes.forEach((mode,i) => mode.setAttribute('aria-pressed', i === Number(!large)));
+    lesson.classList.toggle('short', !training);
+    lesson.querySelector('.lesson-size').textContent = training ? '5 × 5 教学' : '3 × 2 出勤';
+    lesson.querySelector('.routes').hidden = !training;
+    plan.replaceChildren(...(training ? full : first).map(room => {
+      const cell = document.createElement('span');
+      cell.className = 'room ' + (titles[room] ? room : 'digit');
+      cell.textContent = titles[room] ? '' : room;
+      return cell;
+    }));
+    draw();
+  }
+  path.oninput = () => {
+    route = Number(path.value)-1;
+    draw();
+  };
+  other.onclick = () => {
+    if (training) {
+      // Change the last fork possible, so the player can see the cost of the second mine.
+      const current = routes[route];
+      let best = 0;
+      routes.forEach((steps,i) => {
+        if (steps.includes(18) === current.includes(18)) return;
+        const fork = steps.findIndex((room,n) => room !== current[n]);
+        if (fork > best) { best = fork; route = i; }
+      });
+    } else drill = 1-drill;
+    draw();
+  };
+  modes.forEach((mode,i) => mode.onclick = () => setup(i === 0));
+  lesson.hidden = false;
+  setup(true);
+})();

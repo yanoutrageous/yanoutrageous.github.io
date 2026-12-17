@@ -30,6 +30,7 @@ strong{color:var(--gold);font-weight:650}
 ::selection{color:#08151a;background:#ffe0a5}
 :focus-visible{outline:2px solid var(--gold);outline-offset:5px}
 [hidden]{display:none!important}
+[data-loading]{pointer-events:none}
 .sr,.skip-link:not(:focus){position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 .skip-link:focus{position:fixed;z-index:20;inset:12px auto auto 12px;background:var(--night);padding:10px}
 .frame{width:var(--width);margin-inline:auto}
@@ -83,9 +84,21 @@ dialog[open]{animation:enter .23s ease-out both}
 #media iframe[data-layout=space]{width:612px;height:896px;background:#0b0c10}
 #media .loading{position:absolute;inset:0;display:grid;place-items:center;background:#091318e6;color:var(--text);font-size:15px;pointer-events:none}
 @keyframes enter{from{transform:translateY(6px);opacity:0}}
-@media(min-width:961px) and (prefers-reduced-motion:no-preference){
+@media(prefers-reduced-motion:no-preference){
+  .bar{view-transition-name:masthead}
+  @supports (interpolate-size:allow-keywords){
+    details::details-content{
+      interpolate-size:allow-keywords;
+      overflow:clip;
+      block-size:0;
+      opacity:0;
+      transition:block-size .28s cubic-bezier(.25,.7,.2,1),opacity .2s,content-visibility .28s allow-discrete
+    }
+    details[open]::details-content{block-size:auto;opacity:1}
+  }
   @view-transition{navigation:auto}
-  ::view-transition-group(root){animation-duration:.2s}
+  ::view-transition-group(*){animation-duration:.26s;animation-timing-function:cubic-bezier(.3,0,.16,1)}
+  ::view-transition-old(root),::view-transition-new(root){pointer-events:none}
 }
 @media(max-width:1050px){:root{--width:89%}.bar nav{gap:26px}}
 @media(max-width:740px){

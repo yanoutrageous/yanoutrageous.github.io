@@ -25,6 +25,9 @@ h3{font-size:20px}
 .poster{display:block;position:sticky;top:clamp(24px,9vh,115px)}
 .still,.preview{position:relative;display:grid;place-items:center;overflow:hidden;background:#101e25;isolation:isolate}
 .still{aspect-ratio:16/10}
+.still[inert],.chapters>section[inert]{position:absolute;inset:0 0 auto;pointer-events:none;z-index:1}
+.chapters{position:relative;min-width:0}
+.chapters>section{scroll-margin-top:60px}
 :is(.still,.preview) img{width:100%;height:100%;position:absolute;object-fit:cover}
 .mine{background:radial-gradient(ellipse,#0e232479,#040e19e6),url(../art/mineshaft.webp) center/cover}
 .mine img,.dock img,.symbol img,.doc img{object-fit:contain;max-height:89%;max-width:94%;filter:drop-shadow(0 10px 13px #030d1590)}
@@ -43,10 +46,10 @@ h3{font-size:20px}
 .poster-info h2{margin:7px 0 14px;font-size:clamp(24px,2.6vw,44px)}
 .poster-info p{max-width:31em;color:var(--soft);line-height:1.9}
 .items{grid-column:2;min-width:0}
-.filters{justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.filters{position:relative;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .filters button{position:relative;color:var(--dim);padding-bottom:9px;min-height:44px;font-size:15px;white-space:nowrap}
 .filters button:hover,.filters [aria-pressed=true]{color:var(--gold)}
-.filters [aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:currentColor;box-shadow:0 -3px 14px #ffc57d40}
+.filters:after{content:"";position:absolute;left:0;bottom:-1px;width:var(--w);transform:translateX(var(--x));transition:transform .3s cubic-bezier(.22,.7,.24,1),width .28s;height:2px;background:currentColor;box-shadow:0 -3px 14px #ffc57d40}
 .listing{margin:0;padding:0;list-style:none}
 .listing li{position:relative;justify-content:space-between;border-bottom:1px solid #c0cbcb26;gap:16px}
 .entry{gap:14px;flex:auto;padding:14px 0;min-height:clamp(63px,8svh,84px);line-height:1.5}
@@ -140,6 +143,7 @@ details p+p,.go,.game-stat{margin-top:13px}
   .profile aside p br:first-child{display:none}
   .profile aside p br:first-child+span:before{content:" · "}
   .profile .contacts{margin-top:0}
+  .chapters>section{scroll-margin-top:80px}
   .anchors{margin:28px 0;flex-direction:row;justify-content:space-between;gap:0 12px;flex-wrap:wrap;font-size:14px;border-block:1px solid var(--line)}
   .anchors a[aria-current=location]{box-shadow:0 1px var(--gold)}
   .anchors a[aria-current=location]:after,.profile .resume-link{display:none}

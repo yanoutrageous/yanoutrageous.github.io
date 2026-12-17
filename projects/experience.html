@@ -109,14 +109,25 @@
 <script>
   const sections = [...document.querySelectorAll('.chapters > section')];
   const links = document.querySelectorAll('.anchors a');
-  function show() {
-    const id = sections.some(s => '#' + s.id === location.hash) ? location.hash : '#work';
-    sections.forEach(s => s.hidden = '#' + s.id !== id);
+  function show(initial = false, hash = location.hash) {
+    const id = sections.some(s => '#' + s.id === hash) ? hash : '#work';
+    const next = sections.find(s => '#' + s.id === id);
+    if (initial) sections.forEach(s => s.hidden = s !== next);
+    else showPanel(sections, next);
     links.forEach(a => a.setAttribute('aria-current', a.hash === id ? 'location' : 'false'));
-    window.scrollTo(0, 0);
+    if (initial) window.scrollTo(0, 0);
+    else if (next.getBoundingClientRect().top < 0) {
+      next.scrollIntoView({behavior:canAnimate.matches ? 'smooth' : 'instant'});
+    }
   }
-  show();
-  window.addEventListener('hashchange', show);
+  show(true);
+  links.forEach(a => a.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || location.protocol === 'file:') return;
+    e.preventDefault();
+    if (a.hash !== location.hash) rememberLocation(a.hash, true);
+    show(false, a.hash);
+  }));
+  window.addEventListener('hashchange', () => show());
 </script></main>
 <footer class="base"><div class="frame">
   <span class="credit">本网页采用 Vibe Coding 的形式制作</span>

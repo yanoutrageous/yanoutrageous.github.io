@@ -1,7 +1,9 @@
 (() => {
   const cover = document.querySelector('.cover');
   const buttons = [...cover.querySelectorAll('[data-show]')];
-  const scenes = cover.querySelectorAll('[data-scene]');
+  const titles = [...cover.querySelectorAll('.feature [data-scene]')];
+  const scenes = [...cover.querySelectorAll('.visual [data-scene]')];
+  const alignRail = movingLine(cover.querySelector('.rail'));
   const names = buttons.map(b => b.dataset.show);
   const focusMode = document.body.classList.contains('showcase');
 
@@ -9,7 +11,10 @@
     if (!names.includes(name)) name = focusMode ? 'ferry' : 'ashtail';
     cover.dataset.world = name;
     buttons.forEach(button => button.setAttribute('aria-pressed', button.dataset.show === name));
-    scenes.forEach(scene => scene.hidden = scene.dataset.scene !== name);
+    for (const panels of [titles, scenes]) {
+      showPanel(panels, panels.find(scene => scene.dataset.scene === name), remember);
+    }
+    alignRail();
     if (!remember || location.protocol === 'file:') return;
     const url = new URL(location.href);
     if (focusMode) url.hash = name;
@@ -18,7 +23,7 @@
       if (name === 'ashtail') url.searchParams.delete('work');
       else url.searchParams.set('work', name);
     }
-    history.replaceState(null, '', url);
+    rememberLocation(url);
   }
 
   function route() {
@@ -69,6 +74,8 @@
     if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(start.clientY - end.clientY) * 1.6) step(Math.sign(dx));
     start = null;
   }, {passive:true});
+
+  cover.addEventListener('touchcancel', () => start = null, {passive:true});
 
   const sparks = cover.querySelector('.sparks');
   for (let i = 1; i < 30; i++) {

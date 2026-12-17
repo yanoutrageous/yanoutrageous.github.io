@@ -38,56 +38,103 @@
       <a href="#trail"><span>2</span>连花</a>
       <a href="#year"><span>3</span>四季</a>
       <a href="#reverse"><span>4</span>切界</a>
-      <a href="#part"><span>5</span>望台</a>
+      <a href="#part"><span>5</span>告别</a>
       <a href="#bridge"><span>6</span>断桥</a>
     </nav>
     <div class="pages">
       <article id="light" class="leaf">
-        <div class="illustration"><button type="button" class="clip" data-in="0.6" data-out="15.1" data-reel="../reels/ferry.mp4" aria-label="看序章 · 提灯人醒来，走向河岸"><img src="../art/lantern.webp" alt="提灯人醒来，走向河岸" width="1120" height="630"><span class="clip-cue"><i></i><span>看序章</span></span></button></div>
+        <div class="illustration study">
+          <button type="button" class="clip" data-in="0.6" data-out="15.1" data-reel="../reels/ferry.mp4" aria-label="看序章 · 提灯人独自站在石径上，身旁只有灯光"><img loading="lazy" fetchpriority="high" src="../art/lantern.webp" alt="提灯人独自站在石径上，身旁只有灯光" width="1120" height="630"><span class="clip-cue"><i></i><span>看序章</span></span></button>
+          <div class="takes" role="group" aria-label="对照开场引导" hidden>
+            <button type="button" aria-pressed="false" data-still="../art/wake-early.webp" data-alt="旧版在左下角提示沿石径前行" data-caption="刚睁眼，左下角就写着「沿石径前行」。路是清楚了，可我第一眼看的也是这行字。">v1.2</button>
+            <button type="button" aria-pressed="true" data-still="../art/lantern.webp">v1.3</button>
+            <button type="button" aria-pressed="false" data-still="../art/wake-idle.webp" data-alt="提灯人停步七秒后，脚边浮出方向键提示" data-caption="也得给不知道按什么的人留条路。电脑版停步 7 秒，方向键才浮到脚边。迈出一步，它就消失。">停步 7 秒</button>
+          </div>
+        </div>
         <div class="writing">
-          <h2>灯先亮，人再醒来</h2>
-          <p>一个替别人引路的人，自己什么都不知道。开场时，灯在手边，雾只让你看见几步远。<strong>先提灯，再找路。</strong></p>
-          <details><summary>为什么拿掉开关灯的按键？</summary><p>最早有一颗开灯键。和切界叠起来，玩家走到一处陌生地形就得试四种组合。我把明暗变化交给场景，让玩家把注意力留给路和身边的人。</p></details>
+          <h2>醒来，第一眼看哪儿？</h2>
+          <p>他独自醒来，连自己在哪儿都不知道。我拿掉左下角的指令，想让你跟他一起，<strong>先看看手里的灯。</strong></p>
+          <details><summary>连开灯键也删了？</summary><p>灯能开关，世界又分两面。遇到一处走不通的地方，得把四种组合都试遍。我让灯跟着场景明暗，只留下切界。</p></details>
         </div>
       </article>
       <article id="trail" class="leaf">
-        <div class="illustration"><button type="button" class="clip" data-in="34.1" data-out="47.48" data-reel="../reels/ferry.mp4" aria-label="看连花与回退 · 老宅前院，连起两簇彼岸花"><img loading="lazy" decoding="async" src="../art/courtyard.webp" alt="老宅前院，连起两簇彼岸花" width="1120" height="630"><span class="clip-cue"><i></i><span>看连花与回退</span></span></button></div>
+        <div class="illustration study">
+          <button type="button" class="clip" data-in="34.1" data-out="47.48" data-reel="../reels/ferry.mp4" aria-label="看连花 · 老宅前院，孩子跟着提灯人。树挡住两簇花之间的直路"><img loading="lazy" decoding="async" src="../art/courtyard.webp" alt="老宅前院，孩子跟着提灯人。树挡住两簇花之间的直路" width="1120" height="630"><span class="clip-cue"><i></i><span>看连花</span></span></button>
+          <div class="takes" role="group" aria-label="选择绕树方向" hidden>
+            <button type="button" aria-pressed="false" data-still="../art/north.webp" data-alt="队首沿树上方拾起三团魂火，接通两簇花" data-caption="上面三团魂火，每拾一团，队伍就长一格。第五步踩上另一簇花时，孩子正好守住起点。" data-replay="../reels/north.mp4">往上绕</button>
+            <button type="button" aria-pressed="false" data-still="../art/south.webp" data-second="../art/hint.webp" data-second-replay="../reels/hint.mp4" data-alt="从树下方绕行，走到第三步第一簇花熄灭" data-caption="第三步，孩子就离开了第一簇花。先让花暗下去，给人一次回头看的机会。再试一次下边呢？" data-replay="../reels/south.mp4">往下绕</button>
+            <button type="button" hidden data-back="../reels/back.mp4" data-still="../art/courtyard.webp">重选</button>
+          </div>
+        </div>
         <div class="writing">
-          <h2>让走过的路开花</h2>
-          <p>走上第一朵花，身后亮起一条花路。队尾一离开起点，花就暗下去。<strong>走过的路，也成了尺子。</strong></p>
-          <details><summary>什么时候让孩子开口？</summary><p>第一次断开，先让花暗下去。第二次，等玩家停下来，跟在后面的孩子才说「我一走开，花就暗了。」我把解法藏在了他站的位置。</p></details>
+          <h2>绕过树，都要五步</h2>
+          <p>要把两簇花连起来，提灯人踩上第二簇时，<strong>孩子还得站在第一簇上。</strong>你想从哪边绕？</p>
+          <details><summary>什么时候让孩子开口？</summary><p>第一次断开，先让花暗下去，停一会儿才提示回退。第二次再停下，孩子回头说「我一走开，花就暗了。」让他讲自己看到的事，解法留给玩家。</p></details>
         </div>
       </article>
       <article id="year" class="leaf">
-        <div class="illustration"><button type="button" class="clip" data-in="53.62" data-out="65.45" data-reel="../reels/ferry.mp4" aria-label="走过后院 · 同一树干伸进春夏秋冬四个院子"><img loading="lazy" decoding="async" src="../art/seasons.webp" alt="同一树干伸进春夏秋冬四个院子" width="1120" height="630"><span class="clip-cue"><i></i><span>走过后院</span></span></button></div>
+        <div class="illustration study">
+          <button type="button" class="clip" data-in="53.62" data-out="65.45" data-reel="../reels/ferry.mp4" aria-label="穿过后院 · 四季后院，同一棵树伸向四个方向，魂火和雾口留在外侧"><img loading="lazy" decoding="async" src="../art/seasons.webp" alt="四季后院，同一棵树伸向四个方向，魂火和雾口留在外侧" width="1120" height="630"><span class="clip-cue"><i></i><span>穿过后院</span></span></button>
+          <div class="takes" role="group" aria-label="后院的三次迭代" hidden>
+            <button type="button" aria-pressed="false" data-still="../art/yard-first.png" data-alt="荒芜后院，一道中墙隔开东西两处" data-caption="上一关刚教过穿雾。到了这里，只要认出雾口，答案也就有了。我想让玩家再多想一步，先从哪儿穿？">初稿</button>
+            <button type="button" aria-pressed="false" data-still="../art/yard-divided.png" data-alt="横墙把后院分成四格，两簇花分居左侧的上下两院" data-caption="加一道横墙，把花放在墙的两面。得绕过另外两个院子才能接上。路线有了，可四个角长得太像。">田字格</button>
+            <button type="button" aria-pressed="true" data-still="../art/seasons.webp">四季</button>
+          </div>
+        </div>
         <div class="writing">
-          <h2>一棵树，四个季节</h2>
-          <p>春芽、浓荫、黄叶和薄雪，长在同一棵树上。跟着孩子穿过几道雾，<strong>一圈就走完了一年。</strong></p>
-          <details><summary>树为什么长在院子正中？</summary><p>穿雾会改变位置。我想给玩家留一个始终认得出的参照物。枝条指向四季，树冠还得让开魂火和雾口，让路线读得清。</p></details>
+          <h2>四个院子，共用一棵树</h2>
+          <p>为什么偏偏分成四个院子？我让春夏秋冬长在同一棵树上，<strong>穿过雾，看枝头就知道站在哪儿。</strong></p>
+          <details><summary>树冠要铺到哪儿？</summary><p>缩得太小，四根枝条就像四棵树。撑得太开，又会挡住魂火和雾口。我让四季在院心相接，边上留给人走。</p></details>
         </div>
       </article>
       <article id="reverse" class="leaf">
-        <div class="illustration"><button type="button" class="clip" data-in="79.28" data-out="86.5" data-reel="../reels/ferry.mp4" aria-label="切界 · 竹林地灵坛，切界时队首与队尾互换"><img loading="lazy" decoding="async" src="../art/bamboo.webp" alt="竹林地灵坛，切界时队首与队尾互换" width="1120" height="630"><span class="clip-cue"><i></i><span>切界</span></span></button></div>
+        <div class="illustration study">
+          <button type="button" class="clip" data-in="79.28" data-out="86.5" data-reel="../reels/ferry.mp4" aria-label="看山路 · 竹林地灵坛，提灯人站在上方，青年在队尾"><img loading="lazy" decoding="async" src="../art/bamboo.webp" alt="竹林地灵坛，提灯人站在上方，青年在队尾" width="1120" height="630"><span class="clip-cue"><i></i><span>看山路</span></span></button>
+          <div class="takes" role="group" aria-label="切界换人" hidden>
+            <button type="button" aria-pressed="true" data-still="../art/bamboo.webp" data-replay="../reels/lantern.mp4">提灯人</button>
+            <button type="button" aria-pressed="false" data-still="../art/leader.webp" data-alt="切成冷色后换青年领路，原来的队尾成了队首" data-caption="「怎么成我走前头了？」青年没换地方。刚才要回头照看的那个人，现在决定下一步往哪儿走。" data-replay="../reels/leader.mp4">青年</button>
+          </div>
+        </div>
         <div class="writing">
-          <h2>换你来带路</h2>
-          <p>按下空格，山路由暖转冷，<strong>队尾的青年走到了最前面</strong>。上一章是我带着孩子走。这次，同行的人也能带我走。</p>
-          <details><summary>出了门，谁走在前面？</summary><p>我给门外留了一段宽阶。两人都跨过门槛，山路才恢复暖色。如果青年走在前面，他会侧身让出半步，把带路的位置还给提灯人。</p></details>
+          <h2>谁走在前面？</h2>
+          <p>原来做贪吃蛇，首尾互换是为了掉头。后来我把队尾换成了人。试试<strong>切界</strong>，把带路的事交给他。</p>
+          <details><summary>为什么出门还要多走半步？</summary><p>如果青年在前，过门就把他挪回身后，像是凭空换了位置。我留了一段宽阶，等两人都出来，再让他侧身把路让回去。</p></details>
         </div>
       </article>
       <article id="part" class="leaf">
-        <div class="illustration"><button type="button" class="clip" data-in="99.6" data-out="106.5" data-reel="../reels/ferry.mp4" aria-label="看望台告别 · 山间望台，青年停步，提灯人回头"><img loading="lazy" decoding="async" src="../art/overlook.webp" alt="山间望台，青年停步，提灯人回头" width="1120" height="630"><span class="clip-cue"><i></i><span>看望台告别</span></span></button></div>
+        <div class="illustration study">
+          <button type="button" class="clip" data-in="99.6" data-out="106.5" data-reel="../reels/ferry.mp4" aria-label="看下山 · 柴门外，提灯人和孩子并排站在路口"><img loading="lazy" decoding="async" src="../art/gate.webp" alt="柴门外，提灯人和孩子并排站在路口" width="1120" height="630"><span class="clip-cue"><i></i><span>看下山</span></span></button>
+          <div class="takes" role="group" aria-label="对照两次告别" hidden>
+            <button type="button" aria-pressed="false" data-still="../art/stay.webp" data-replay="../reels/gate.mp4" data-alt="提灯人往前走，孩子停在门口问「你要走了？」" data-caption="花暗下去的时候，我让孩子晚一点开口。现在也一样，先留一点时间，让你发现他没跟上来。">往前走</button>
+            <button type="button" aria-pressed="false" data-still="../art/child-gate.webp" data-alt="孩子留在柴门边，说「我只认得这儿。」" data-caption="「我只认得这儿。」连花的时候，少一个人就要回去接他。这一次，得自己走了。">回头问</button>
+            <button type="button" aria-pressed="false" data-still="../art/overlook.webp" data-alt="山间望台，青年说「我就不下去了。」" data-caption="「我就不下去了。」刚刚还替你带路的青年，到了望台，自己决定停在哪儿。">到望台</button>
+          </div>
+        </div>
         <div class="writing">
-          <h2>望台上，少了一步</h2>
-          <p>一路上，我走一步，青年也跟一步。到了断栏边，<strong>我往前走，他却停住了。</strong></p>
-          <details><summary>为什么留一段独自下山的路？</summary><p>我把镜头拉远，让青年、下山的石阶和远处的断桥同时入画。刚才解谜还得回头找队尾，现在沿原路走下去，身后空了。</p></details>
+          <h2>走到柴门外</h2>
+          <p>还记得连花吗？走几步，就要<strong>回头看一眼队尾。</strong>现在花都连上了，往前走走看。</p>
+          <details><summary>为什么把告别放在这里？</summary><p>谜已经解完了，回头的习惯还在。前面，队尾停下意味着走错了。这一次，同行的人可以自己决定在哪儿停下。</p></details>
         </div>
       </article>
       <article id="bridge" class="leaf">
-        <div class="illustration"><button type="button" class="clip" data-in="111.85" data-out="123.42" data-reel="../reels/ferry.mp4" aria-label="切界过桥 · 忘川断桥，切界后踏着水月虚桥过河"><img loading="lazy" decoding="async" src="../art/bridge.jpg" alt="忘川断桥，切界后踏着水月虚桥过河" width="1120" height="630"><span class="clip-cue"><i></i><span>切界过桥</span></span></button></div>
+        <div class="illustration study">
+          <button type="button" class="clip" data-in="111.85" data-out="123.42" data-reel="../reels/ferry.mp4" aria-label="看过桥 · 同一座断桥，朱红与青白两界，水月下显出虚桥"><img loading="lazy" decoding="async" src="../art/bridge.jpg" alt="同一座断桥，朱红与青白两界，水月下显出虚桥" width="1120" height="630"><span class="clip-cue"><i></i><span>看过桥</span></span></button>
+          <div class="crossing" hidden>
+            <img loading="lazy" src="../art/moon-warm.webp" alt="朱红色的忘川西岸，桥在月影上方断开">
+            <img loading="lazy" src="../art/moon-cold.webp" alt="青白界里，人物和两岸位置不变，断口出现虚桥">
+            <span aria-hidden="true"></span>
+            <input type="range" min="0" max="100" value="44" aria-label="左右拖动，对照断桥切界前后">
+          </div>
+          <div class="takes worlds" role="group" aria-label="断桥切界" hidden>
+            <button type="button" data-cut="0">朱红</button>
+            <button type="button" data-cut="44">对照</button>
+            <button type="button" data-cut="100">青白</button>
+          </div>
+        </div>
         <div class="writing">
-          <h2>人走了，灯还在</h2>
-          <p>断桥前，只剩提灯人。再按一次<strong>切界</strong>，水里的月影铺成了脚下能走的路。</p>
-          <details><summary>为什么又回到这条河？</summary><p>我把老宅、上山、下山和断桥接在同一张地图上。玩家再见到彼岸花和旧灯，就能认出这是醒来的地方。熟悉的路，走第二遍时已经不同了。</p></details>
+          <h2>月亮留在原处</h2>
+          <p>早先一切界，房子和花都不见了，像是换了条河。我把两岸对齐，<strong>只在断口添了一条路。</strong></p>
+          <details><summary>为什么镜头先停在月影上？</summary><p>我想让人认出这就是醒来时的忘川。先定住月影，只换水色，再跟着涟漪拉远。桥跟着水纹显出来，你还站在原处。</p></details>
         </div>
       </article>
     </div>
