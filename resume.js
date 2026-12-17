@@ -34,3 +34,24 @@ for (const link of document.querySelectorAll('[data-open]')) {
 }
 player.querySelector('button').onclick = () => player.close();
 player.onclose = () => media.replaceChildren();
+
+const board = document.querySelector('#board');
+const answer = document.querySelector('#answer');
+const retry = document.querySelector('#retry');
+const moves = document.querySelectorAll('[data-ship]');
+const start = [board.src, board.alt, answer.textContent];
+// These are snapshots of the sample board after each move, checked in the solver.
+const outcomes = {
+  1: ['art/open.png', '1 号船上移后的棋盘', '航道打开了。1 号船向上移动，剩下 7 步可以清场。'],
+  3: ['art/blocked.png', '3 号船左移后的棋盘', '陷入死局。3 号船向左停下后，剩下的船无法全部离场。']
+};
+function showMove(ship) {
+  const [src, alt, text] = outcomes[ship] || start;
+  board.src = src;
+  board.alt = alt;
+  answer.textContent = text;
+  moves.forEach(button => button.setAttribute('aria-pressed', button.dataset.ship === ship));
+  retry.disabled = !ship;
+}
+moves.forEach(button => button.onclick = () => showMove(button.dataset.ship));
+retry.onclick = () => { showMove(null); moves[0].focus(); };

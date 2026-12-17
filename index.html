@@ -4,106 +4,113 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#151722">
-<title>YAN · 游戏系统策划｜个人简历与作品</title>
-<meta name="description" content="华南理工大学软件工程本科，2027 届。行舟智娱策划实习、灰尾回收、引渡与奇门罗盘。">
+<meta name="theme-color" content="#f9f7f1">
+<title>YAN · 游戏系统策划｜作品与实习</title>
+<meta name="description" content="华南理工大学软件工程 2027 届。灰尾回收、行舟智娱关卡策划实习、引渡和奇门罗盘。">
 <link rel="icon" href="art/mark.svg">
 <link rel="stylesheet" href="resume.css">
 <script src="resume.js" defer></script>
 </head>
 <body>
-<a href="#main" class="skip">跳到简历正文</a>
-<header class="identity">
-  <div class="bio">
-    <h1>YAN<img src="art/mark.svg" alt=""></h1>
-    <p class="job">游戏系统策划</p>
-    <p class="school">华南理工大学　·　2027 届<br>软件工程本科　/　数字媒体选修方向</p>
+<a class="skip" href="#main">跳到作品</a>
+<header class="bio wrap" id="top">
+  <div class="identity">
+    <h1><img src="art/mark.svg" alt="">YAN</h1>
+    <div><b>游戏系统策划</b><p>华南理工大学 · 软件工程本科 · 2027 届</p></div>
   </div>
-  <div class="footnote"><a href="showcase.html">进入作品体验 <span>↗</span></a></div>
-</header>
-<main id="main">
-  <nav aria-label="简历与作品">
-    <a href="#main" aria-current="page">个人简历</a>
+  <nav aria-label="站点导航">
     <a href="projects/index.html">作品目录</a>
     <a href="projects/plans.html">策划案</a>
-    <a class="pdf" href="files/resume.pdf" download="YAN-游戏系统策划.pdf">下载简历 <span>↓</span></a>
+    <a href="#about-me">关于我</a>
+    <a class="cv" href="projects/resume.html">个人简历 <span>↗</span></a>
   </nav>
-  <section id="internship">
-    <h2>实习经历</h2>
-    <article>
-      <div class="meta"><h3>行舟智娱</h3><time>2026.09 起</time></div>
-      <p class="role">游戏策划管培生　/　Word Jam · Ship Jam</p>
-      <p>参与关卡重构与新玩法设计，结合试玩、QA 和灰度数据调整难度曲线，跟进上线与版本回退。</p>
-      <p>独立搭建 HTML 关卡工作台，把编辑、试玩和求解放在同一块棋盘上。先移走能直接离场的船，再比较不同走法，定位导致死局的关键一步。</p>
-      <div class="tray">
-        <a class="board" href="play/harbor.html" data-open="Ship Jam 关卡工作台" data-tip="5 个自制示例 · 切换至「试玩」开始操作"><img src="art/harbor.png" alt="">打开工作台 ↗</a>
-        <a href="showcase.html?note=1#harbor">试走一步</a>
-        <a href="projects/ship-jam.html">工具迭代</a>
+</header>
+<main id="main" class="wrap">
+  <div class="spread">
+    <article class="lead" id="graytail">
+      <a class="movie" href="reels/ashtail.mp4" data-open="灰尾回收 · M3.15" data-tip="体素版 Windows 实机 · 20 秒" aria-label="播放灰尾回收 M3.15 实机视频">
+        <img src="art/cart.jpg" alt="灰尾回收的矿井与矿车" fetchpriority="high">
+        <div class="title">
+          <div><span>探索撤离　 /　 体素版 M3.15</span><h2>灰尾回收</h2></div>
+          <div class="watch"><i></i>实机 0:20</div>
+        </div>
+      </a>
+      <div class="caption"><b>系统与数值设计 · 实训队长兼主策</b><time>2026.05 — 12</time></div>
+      <p>玩家搜到第几间房，才有机会撤离？我为每张地图模拟 2,000 个随机种子，记录第一次发现出口前探索的房间数，分开调整地图大小和出口数量。</p>
+      <p class="result">网易游戏 × 华南理工大学六周实训　<strong>个人综合成绩第 1 名</strong></p>
+      <div class="links"><a href="projects/graytail.html">从 48 小时原型到体素版 →</a><a href="files/ashtail.xlsx" download>数值模型 ↓</a></div>
+    </article>
+    <article class="job" id="internship">
+      <div class="caption"><b>实习经历</b><time>2026.09 起</time></div>
+      <h2>行舟智娱</h2>
+      <h3>游戏策划管培生 · Word Jam / Ship Jam</h3>
+      <p>参与关卡重构与新玩法设计，结合试玩、QA 和灰度反馈调整难度。为找出哪一步会把局面堵死，我搭建了集编辑、试玩和求解于一体的 HTML 工作台。</p>
+      <div class="puzzle">
+        <img src="art/choice.png" alt="自制残局，1 号船朝上，3 号船朝左" id="board">
+        <div>
+          <small>Ship Jam　/　自制残局</small>
+          <h4>先动哪艘船？</h4>
+          <p id="answer" aria-live="polite">船沿箭头前进，碰到别的船就停。哪一步还能清场？</p>
+          <div class="moves" aria-label="选择先移动的船" role="group">
+            <button type="button" data-ship="1" aria-pressed="false">1 号</button>
+            <button type="button" data-ship="3" aria-pressed="false">3 号</button>
+            <button type="button" id="retry" aria-label="重置残局" title="重置残局" disabled>↺</button>
+          </div>
+        </div>
+      </div>
+      <div class="links">
+        <a class="action" href="play/harbor.html" data-open="Ship Jam 关卡工作台" data-tip="5 个自制示例 · 切换至「试玩」开始操作">打开工作台 ↗</a>
+        <a href="projects/ship-jam.html">工具迭代 →</a>
+        <a href="showcase.html?note=1#harbor">残局详解</a>
       </div>
     </article>
+  </div>
+
+  <article class="ferry">
+    <a class="town" href="play/ferry.html" data-open="引渡 · 彼岸旧梦" data-tip="方向键移动 · 空格切界 · Z 回退" aria-label="试玩引渡">
+      <img class="river" src="art/title-river-art.png" alt="引渡的渡口夜景">
+      <h2><img src="art/title-calligraphy.png" alt="引渡"><span>彼岸旧梦</span></h2>
+      <span class="watch"><i></i>在线试玩</span>
+    </a>
+    <div class="intro">
+      <div class="caption"><b>队长兼主策 · 21 天团队创作</b><time>2026.12</time></div>
+      <h3>桥接上了，<br>领队也换了。</h3>
+      <p>我把切换世界和队伍掉头放在同一个按键上。按下空格，断桥复原，原来的队尾成了领队。想从桥头迈出下一步，就要提前把最后一个人送到那里。</p>
+      <div class="links"><a href="showcase.html?note=1#ferry">关卡拆解 →</a><a href="reels/ferry.mp4" data-open="引渡 · 彼岸旧梦" data-tip="实机演示 · 2 分 20 秒">实机 2:20</a></div>
+    </div>
+  </article>
+  <section class="more">
+    <div class="heading"><h2>战斗与关卡设计</h2><a href="projects/index.html">全部作品 →</a></div>
+    <div class="pair">
+      <article>
+        <a class="minor" href="play/compass.html" data-open="奇门罗盘" data-tip="选择阵容，预演敌人行动"><img src="art/space.jpg" alt="奇门罗盘同轴空间预演" loading="lazy"><span class="watch"><i></i>战斗试玩</span></a>
+        <h3><a href="projects/qimen.html">奇门罗盘</a></h3>
+        <p>设计五槽轮转与固定门位。玩家预先看到敌方目标和行动顺序，转动罗盘，决定谁来承伤、谁来触发下一次五行反应。</p>
+        <div class="links"><a href="files/compass.pdf">战斗策划案 ↗</a><a href="play/space.html" data-open="奇门罗盘 · 同轴预演">同轴预演</a></div>
+      </article>
+      <article>
+        <a class="minor" href="projects/minecraft.html"><img src="art/map-3.jpg" alt="籽岷实录中的多人新春螺旋跑酷" loading="lazy"><span class="watch">四段实录 ↗</span></a>
+        <h3><a href="projects/minecraft.html">Minecraft · 新春螺旋跑酷</a></h3>
+        <p>主导收费地图的玩法、谜题、路线与整合。我把检查点移到难点前，让领先者解谜开路，给落后的玩家留出追赶时间。</p>
+        <div class="links"><a href="projects/minecraft.html">地图复盘 →</a><a href="projects/visage.html">参与制作《面容》</a></div>
+      </article>
+    </div>
   </section>
-  <section id="projects">
-    <h2>代表项目<a href="projects/index.html">全部作品 →</a></h2>
-    <article class="project">
-      <a class="preview" href="reels/ashtail.mp4" data-open="灰尾回收 · M3.15" data-tip="Windows 实机 · 20 秒" aria-label="播放灰尾回收 M3.15 实机视频">
-        <img src="art/pcboot.jpg" alt="灰尾回收体素版矿井入口"><span>实机 · 20 秒</span>
-      </a>
-      <div>
-        <div class="meta"><h3>灰尾回收</h3><time>2026.05—12</time></div>
-        <p class="role">系统与数值设计　/　实训队长兼主策</p>
-        <p>把扫雷数字变成撤离路线的风险提示。每张地图模拟 2,000 个随机种子，按玩家找到出口前走过的房间数调整出口密度。</p>
-        <p>从 48 小时 Lua 原型到六周 UE 实训，再到 Godot 体素版 M3.15。网易游戏与华南理工大学联合实训中，<strong>个人综合成绩第 1 名</strong>。</p>
-        <div class="tray"><a href="projects/graytail.html">三版迭代</a><a href="files/ashtail.xlsx" download>数值模型 ↓</a></div>
-      </div>
-    </article>
-    <article class="project">
-      <a class="preview" href="play/ferry.html" data-open="引渡 · 彼岸旧梦" data-tip="方向键移动 · 空格切界 · Z 回退" aria-label="试玩引渡">
-        <img src="art/ferry-7.jpg" alt="引渡的像素解谜关卡"><span>在线试玩</span>
-      </a>
-      <div>
-        <div class="meta"><h3>引渡 · 彼岸旧梦</h3><time>2026.12</time></div>
-        <p class="role">队长兼主策　/　21 天团队创作</p>
-        <p>把切换世界和队伍掉头放在同一个按键上。断桥接通时，原来的队尾成了领队。围绕这个变化设计关卡，让玩家开始为最后一个人规划路线。</p>
-        <div class="tray"><a href="showcase.html?note=1#ferry">关卡拆解</a><a href="reels/ferry.mp4" data-open="引渡 · 彼岸旧梦" data-tip="游戏实录 · 2 分 20 秒">实机演示</a></div>
-      </div>
-    </article>
-    <article class="project">
-      <a class="preview" href="play/compass.html" data-open="奇门罗盘" data-tip="选择阵容，预演敌人行动" aria-label="试玩奇门罗盘">
-        <img src="art/space.jpg" loading="lazy" alt="奇门罗盘同轴空间预演"><span>战斗试玩</span>
-      </a>
-      <div>
-        <div class="meta"><h3>奇门罗盘</h3><time>2026 春</time></div>
-        <p class="role">战斗系统设计　/　交互原型</p>
-        <p>设计五槽罗盘，提前展示敌方目标和出手顺序。玩家转动罗盘改变站位，在承伤和触发五行反应之间做取舍。完成战斗策划案、网页原型和 Godot 灰盒。</p>
-        <div class="tray"><a href="files/compass.pdf">战斗策划案</a><a href="play/space.html" data-open="奇门罗盘 · 同轴预演">同轴预演</a></div>
-      </div>
-    </article>
-    <article>
-      <div class="meta"><h3>Minecraft 地图创作</h3><time>2017—2023</time></div>
-      <p>主导收费地图《非常解密跑酷 2：新春螺旋跑酷》的玩法、路线、谜题与整合。根据多人实玩录像调整检查点，让领先者解谜开路，给掉队的玩家留出追赶时间。另参与《面容》的场景建造、文本与测试。</p>
-      <div class="tray"><a href="projects/minecraft.html">地图复盘与四段实录</a><a href="projects/visage.html">面容</a></div>
-    </article>
-  </section>
-  <section id="campus">
-    <h2>校园与竞赛<a href="projects/experience.html#campus">详细经历 →</a></h2>
+
+  <section id="about-me" class="about">
+    <div><h2>关于我</h2><h3>YAN · 游戏系统策划</h3>
+      <p>华南理工大学软件工程本科，2027 届。选修数字媒体方向，做过战斗、探索撤离和休闲解谜。</p>
+      <div class="links"><a class="pdf action" href="files/resume.pdf" download="YAN-游戏系统策划.pdf">下载简历 PDF ↓</a><a href="projects/experience.html">完整经历 →</a></div>
+    </div>
     <dl>
-      <dt>华南理工大学第五人格社 · 社长、校队教练</dt>
-      <dd>组织多届校内比赛，负责赛制、赛程与裁判流程。带队获得 <strong>IUL 比赛亚军</strong>。<a href="projects/campus.html">赛事方案 ↗</a></dd>
-      <dt>全国大学生数学建模竞赛 · 广东省分赛一等奖</dt>
-      <dd>2024 年参与模型构建与修正，负责论文、模型说明和图表整合。</dd>
-      <dt>第九届全国高校智能交通创新与创业大赛 · 本科生组全国一等奖</dt>
-      <dd>《空域智眸》项目成员，参与方案设计、资料整合与答辩展示。</dd>
+      <dt>校园赛事</dt><dd>曾任校第五人格社社长兼校队教练，组织多届校赛，带队获得 IUL 比赛亚军。<a href="projects/campus.html">赛事方案 ↗</a></dd>
+      <dt>竞赛获奖</dt><dd>第九届全国高校智能交通创新与创业大赛本科生组全国一等奖<br>2024 全国大学生数学建模竞赛广东省分赛一等奖</dd>
+      <dt>常用工具</dt><dd>Godot / GDScript、UE5 蓝图、Lua、HTML、Excel、Python。用 AI 辅助原型开发、批量生成和测试验收。</dd>
+      <dt>游戏经历</dt><dd>《第五人格》约 5,000 小时，雕刻家定榜第 9。Minecraft 约 2,000 小时。<a href="projects/experience.html#games">更多游戏 ↗</a></dd>
     </dl>
   </section>
-  <section id="skills">
-    <h2>技能与游戏经历</h2>
-    <p><b>原型开发</b>　Godot / GDScript、UE5 蓝图、Lua、HTML 交互原型。</p>
-    <p><b>数值与工具</b>　Excel 建模、Python 模拟与数据分析。用 AI 辅助批量生成与测试，负责规则定义、异常定位与验收。</p>
-    <p><b>游戏经历</b>　《第五人格》约 5,000 小时，雕刻家定榜第 9。Minecraft 约 2,000 小时。《三角洲行动》全面战场省榜最高第 13。</p>
-    <div class="tray"><a href="projects/experience.html#games">游戏履历</a><a href="projects/identity-v.html">平衡提案</a><a href="projects/experience.html#extra">技术项目</a></div>
-  </section>
-  <footer><a href="projects/resume.html">一页版简历</a><a href="credits.html">制作与素材来源</a><a href="#main">回到顶部 ↑</a></footer>
 </main>
+<footer class="wrap"><a href="showcase.html">沉浸式作品体验 ↗</a><a href="credits.html">制作与素材来源</a><a href="#top">回到顶部 ↑</a></footer>
 <dialog aria-label="作品体验">
   <div class="bar"><strong></strong><span></span><a target="_blank" rel="noopener">新窗口打开 ↗</a><button type="button" aria-label="退出体验">×</button></div>
   <div id="media"></div>
