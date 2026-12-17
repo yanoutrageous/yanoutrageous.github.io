@@ -1,138 +1,32 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101012">
-<meta name="robots" content="noindex">
-<title>YAN — 游戏系统策划作品集</title>
-<meta name="description" content="引渡 · 彼岸旧梦、灰尾回收 M3.15、Ship Jam 关卡工作台，以及从地图制作到系统设计的实践。">
-<link rel="icon" href="art/mark.svg">
-<link rel="stylesheet" href="portfolio.css">
-<script src="portfolio.js" defer></script>
-</head>
-<body>
-<a class="skip" href="#notes">跳到项目</a>
-<header id="top">
-<nav class="wrap">
-<a class="brand" href="#top"><img src="art/mark.svg" alt="" width="32" height="32"><b>YAN</b><span>游戏系统策划</span></a>
-<div class="menu"><a href="projects/index.html">作品目录</a><a href="projects/experience.html">个人经历</a><a href="projects/plans.html">策划案</a><a href="projects/resume.html">简历</a></div>
-</nav>
-<h1 class="sr">YAN 的游戏系统策划作品集</h1>
-<div class="feature" id="showcase" aria-label="精选作品">
-<div class="scene current">
-<img class="back" src="art/title-river-art.png" alt="" fetchpriority="high">
-<div class="copy wrap">
-<div class="eyebrow">GAME JAM　 /　 像素解谜</div>
-<h2 class="lock"><img src="art/title-calligraphy.png" alt="引渡"><span>彼岸旧梦</span></h2>
-<p>按下空格，断桥接上了。<br>可原本走在最后的人，成了领路人。</p>
-<div class="actions"><a class="primary" href="play/ferry.html" target="_blank" rel="noopener"><i></i>在线试玩</a><a href="#ferry">看关卡设计 <span>↓</span></a></div>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#101217"><title>YAN · 游戏系统与关卡设计</title>
+<meta name="description" content="YAN 的游戏策划作品集。试玩引渡，探索灰尾回收的撤离规则，解开 Ship Jam 的自制残局。">
+<link rel="icon" href="art/mark.svg"><link rel="stylesheet" href="portfolio.css"><script src="portfolio.js" defer></script></head>
+<body><header><nav><a class="brand" href="index.html"><img src="art/mark.svg" alt="">YAN</a><div class="menu"><a href="projects/index.html">作品目录</a><a href="projects/experience.html">个人经历</a><a href="projects/plans.html">策划案</a><a href="projects/resume.html">简历 <span>↗</span></a></div></nav></header>
+<main aria-label="精选作品"><h1 class="sr">YAN · 游戏系统与关卡设计</h1>
+<div class="world" aria-live="polite"><section class="scene ferry" id="ferry" >
+ <div class="land"><img src="art/title-river-art.png" alt=""></div>
+ <div class="blurb"><div class="byline">关卡设计　·　队长兼主策</div>
+ <h2><img src="art/title-calligraphy.png" alt="引渡"><span>彼岸旧梦</span></h2>
+ <div class="actions"><a href="play/ferry.html" class="main-action" data-play><i></i>进入游戏</a><a href="projects/ferry.html" data-note>关卡拆解<span>↗</span></a></div></div></section>
+<section class="scene ashtail" id="ashtail" hidden>
+ <div class="land"><img data-src="art/cart.jpg" alt=""></div>
+ <div class="blurb"><div class="byline">系统与数值　·　系统策划</div>
+ <h2>灰尾回收<span>M3.15</span></h2>
+ <div class="actions"><a href="reels/ashtail.mp4" class="main-action" data-play><i></i>播放实机</a><a href="projects/graytail.html" data-note>探索规则<span>↗</span></a></div></div></section>
+<section class="scene harbor" id="harbor" hidden>
+ <div class="land"><img data-src="art/harbor.png" alt=""></div>
+ <div class="blurb"><div class="byline">关卡工具　·　行舟智娱实习</div>
+ <h2>Ship Jam<span>关卡工作台</span></h2>
+ <div class="actions"><a href="play/harbor.html" class="main-action" data-play><i></i>打开工作台</a><a href="projects/ship-jam.html" data-note>试走一步<span>↗</span></a></div></div></section>
 </div>
-</div>
-<div class="scene ash" hidden>
-<img class="back" data-src="art/cart.jpg" alt="">
-<div class="copy wrap">
-<div class="eyebrow">GODOT　 /　 体素版 M3.15</div>
-<h2>灰尾回收</h2>
-<p>背包已经满了。隔壁还有一只宝箱，<br>小地图上的「1」让你停了下来。</p>
-<div class="actions"><a class="primary" href="#ashtail" data-film="ashtail"><i></i>看实机</a><a href="#ashtail">看系统设计 <span>↓</span></a></div>
-</div>
-</div>
-<div class="scene ships" hidden>
-<div class="back" aria-hidden="true"><img data-src="art/harbor.png" alt=""></div>
-<div class="copy wrap">
-<div class="eyebrow">SHIP JAM　 /　 实习项目</div>
-<h2>关卡工作台</h2>
-<p>八艘船，两艘可以直接开走。<br>从剩下的六艘里，找出决定胜负的那一步。</p>
-<div class="actions"><a class="primary" href="play/harbor.html" target="_blank" rel="noopener"><i></i>打开工作台</a><a href="#harbor">看工具迭代 <span>↓</span></a></div>
-</div>
-</div>
-</div>
-<div class="rail wrap" role="group" aria-label="切换精选作品">
-<button aria-pressed="true"><img src="art/ferry-2.jpg" alt=""><span><small>01　/　关卡</small>引渡</span></button>
-<button aria-pressed="false"><img src="art/pcboot.jpg" alt=""><span><small>02　/　系统</small>灰尾回收</span></button>
-<button aria-pressed="false"><img src="art/harbor.png" alt=""><span><small>03　/　工具</small>Ship Jam</span></button>
-</div>
-</header>
-<main>
-<section id="notes" class="wrap">
-<div class="heading"><h2>项目手记</h2><a href="projects/index.html">浏览作品目录 →</a></div>
-<article id="ferry">
-<div class="story">
-<div class="tag">01　 /　 解谜机制 · 关卡编排</div>
-<h3>引渡<span>彼岸旧梦</span></h3>
-<h4>过桥以前，先想好谁走在最后。</h4>
-<p>我把换世界和队伍掉头放在了同一个按键上。切界后，破庙回到旧时，水面浮出一截桥，队尾也变成了队首。玩家得提前把最后一个人送到能迈出下一步的位置。</p>
-<p>在第一章，我先让玩家用整支队伍连通两簇彼岸花。等他们习惯回头看走过的路，再让那条路决定下一次从哪里出发。</p>
-<div class="links"><a href="play/ferry.html">在线试玩 <em>↗</em></a><a href="reels/ferry.mp4" data-film="ferry">实机演示 · 2′20″</a><a href="projects/ferry.html">关卡思路 →</a></div>
-<small>v1.3　 /　 约 42 MiB　 /　 方向键移动 · 空格切界 · Z 回退</small>
-</div>
-<div class="visual" data-gallery="ferry"><button class="zoom"><img src="art/ferry-7.jpg" alt="切界后，原来的队尾走到前面" loading="lazy"></button></div>
-</article>
-<article id="ashtail">
-<div class="story">
-<div class="tag">02　 /　 系统策划 · 数值建模</div>
-<h3>灰尾回收<span>M3.15</span></h3>
-<h4>把扫雷的数字，放进撤离前的选择里。</h4>
-<p>周围八间房里有一间雷房。左下角已经插了黄旗，眼前的右门和下门就都能走。到了下一间，玩家要拿手里的物资，衡量再搜一次的风险。</p>
-<p>从 48 小时双人原型到团队协作的体素版，我负责核心玩法、风险与收益模型、探索和撤离规则。新版把首次出勤放进 3 × 2 的小地图里，玩家读一次雷数、带回一件物资，就走完了一次撤离。</p>
-<details><summary>怎么调地图难度？</summary><p>早期模型里，我按每张地图 2,000 个随机种子，记录第一次找到出口前探索了多少间房。同尺寸的地图，仅改变隐藏出口的数量，就能拉开玩家获得撤离机会的时间。之后我把出口数和地图尺寸拆开调。</p></details>
-<div class="links"><a href="reels/ashtail.mp4" data-film="ashtail">看实机 · 20 秒 <em>▷</em></a><a href="files/ashtail.xlsx" download>数值模型 ↓</a><a href="files/ashtail.pdf">原型策划案 ↗</a><a href="projects/graytail.html">三版迭代 →</a></div>
-<small>Godot　 /　 Windows 实机 · 触屏布局预览</small>
-</div>
-<div class="visual" data-gallery="ashtail"><button class="zoom"><img src="art/pcboot.jpg" alt="灰尾回收 M3.15 的矿井入口和首次出勤委托" loading="lazy"></button></div>
-</article>
-<article id="harbor">
-<div class="story">
-<div class="tag">03　 /　 实习 · 关卡设计与工具开发</div>
-<h3>Ship Jam<span>关卡工作台</span></h3>
-<h4>一关有多难，要看哪一步开始不能选错。</h4>
-<p>做批量关卡时，船多的关卡有时反而容易。我把编辑、试玩、求解放进同一个 HTML 工作台。每改一次朝向，就能看见可行动的船和最短解怎么变。</p>
-<p>后来我给工作台加了残盘模式。清掉可以直接离场的船，再逐个检查剩下的选择。批量生成时，先搭出需要腾挪的残盘，再补开局，最后用不同操作策略复测。</p>
-<details><summary>求解器为什么还要模拟玩家？</summary><p>最短解能确认有路可走，却看不出玩家有多容易错过这条路。我把优先直出和随机有效操作放在一起比较。遇到两种走法结果差得远的棋盘，就回到残盘，逐步检查是哪次碰停堵住了后续航道。</p></details>
-<div class="try"><b>第 1 关 · 错船</b>切到「试玩」，开启「默认进残盘」。点 3 号船，检查可解性。撤销后改点 1 号船，再检查一次。</div>
-<div class="links"><a href="play/harbor.html">打开关卡工作台 <em>↗</em></a><a href="projects/ship-jam.html">实习与工具 →</a></div>
-<small>5 个自制关卡　 /　 编辑 · 试玩 · 求解 · 难度分析</small>
-</div>
-<div class="visual"><a href="play/harbor.html" class="boardshot"><img src="art/harbor.png" alt="Ship Jam 工作台自制演示棋盘，点击开始操作" loading="lazy"><span>↗</span></a></div>
-</article>
-</section>
-<section class="past" id="archive">
-<div class="wrap">
-<div class="heading"><h2>设计档案</h2><a href="projects/plans.html">全部策划案 →</a></div>
-<div class="duo">
-<div>
-<a class="cover compass" href="play/compass.html"><img loading="lazy" src="art/space.jpg" alt="奇门罗盘的同轴空间预演"><span>↗</span></a>
-<div class="tag">战斗系统　 /　 网页原型</div>
-<h3>奇门罗盘</h3>
-<p>敌人的目标和出手顺序全部明牌。死门固定在原地，角色随盘转动。要让谁吃下这一击，才能给下一次五行反应留出位置？</p>
-<div class="links"><a href="play/compass.html">战斗试玩 ↗</a><a href="play/space.html">同轴预演 ↗</a><a href="files/compass.pdf">策划案 ↗</a><a href="projects/qimen.html">战斗逻辑 →</a></div>
-</div>
-<div>
-<div class="visual" data-gallery="maps"><button class="zoom"><img src="art/map-3.jpg" alt="籽岷实玩多人螺旋跑酷" loading="lazy"></button></div>
-<div class="tag">UGC 地图　 /　 2017 — 2023</div>
-<h3>Minecraft</h3>
-<p>我主导一张收费地图的玩法、路线、谜题与整合，也参与过另一张地图的世界观和测试。看过玩家实录后，我把检查点挪到难点之前，让跑在前面的人解谜开路，给队友追上的时间。</p>
-<div class="links"><a href="files/maps.pdf">地图设计复盘 ↗</a><a id="source" href="https://www.bilibili.com/video/BV164411z7bX/">观看原实录 ↗</a><a href="projects/minecraft.html">地图经历 →</a></div>
-</div>
-</div>
-<div class="heading docs"><h2>版本与赛事</h2><span>04　 /　 PDF</span></div>
-<div class="papers">
-<a href="files/balance.pdf"><b>第五人格 · 版本平衡提案</b><span>单排和多排里，先知的一只役鸟值多少？</span><em>↗</em></a>
-<a href="files/campus.pdf"><b>第五人格 · 校园赛事 SOP</b><span>从选手确认、计分到异常裁决</span><em>↗</em></a>
-<a href="files/battle.pdf"><b>全面战场 · BP 赛制</b><span>选边与地图禁选的先后手</span><em>↗</em></a>
-<a href="files/draft.pdf"><b>第五人格 · 比赛 BP</b><span>角色池、禁选顺序与对局策略</span><em>↗</em></a>
-</div>
-<a class="memo" href="files/memo.html">阅读 2021 年版本提案原始手记 ↗</a>
-</div>
-</section>
+<div class="embers" aria-hidden="true"></div>
+<div class="switcher"><div class="rail" role="group" aria-label="切换作品"><button type="button" aria-pressed="true"><svg viewBox="0 0 32 28" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5b3337" d="M3 23h26v2H3zM6 11h20v12H6z"/><path fill="#df6940" d="M7 12h3v10H7zm15 0h3v10h-3zM3 11h26v2H3zM14 6h4v3h-4z"/><path fill="#2f323f" d="M3 9h5V7h5V5h6v2h5v2h5v3H3z"/><path fill="#ffd18a" d="M1 8h2v2H1zm2 2h7V8h4V6h4v2h4v2h7v1H3zm26-2h2v2h-2zM8 13h1v8H8zm14 0h1v8h-1zM13 21h6v2h-6zM11 23h10v2H11zM15 2h2v3h-2z"/><path fill="#ff6538" d="M3 14h3v4H3zm23 0h3v4h-3zM14 14h4v5h-4z"/><path fill="#ffdc88" d="M15 15h2v3h-2zM4 15h1v2H4zm23 0h1v2h-1z"/></svg>引渡</button><button type="button" aria-pressed="false"><svg viewBox="0 0 32 28" shape-rendering="crispEdges" aria-hidden="true"><path fill="#d99654" d="M1 24h30v1H1zm5-4h5v4H6zm15 0h5v4h-5z"/><path fill="#ffc35c" d="M7 10V6h3V4h3v3h4V3h5v3h3v5z"/><path fill="#ffe9ae" d="M9 8V6h2v2zm9-4h3v2h-3z"/><path fill="#986049" d="M4 11h24l-3 10H7z"/><path fill="#b5d6d3" d="M3 10h26v3H3zm5 4h2v4H8zm14 0h2v4h-2zM8 21h2v2H8zm14 0h2v2h-2z"/><path fill="#472e32" d="M4 13h24v1H4zm4 6h16v2H8z"/><path fill="#ffe589" d="M14 14h4v4h-4zM3 3h1v3H3zM2 4h3v1H2z"/></svg>灰尾回收</button><button type="button" aria-pressed="false"><svg viewBox="0 0 32 28" shape-rendering="crispEdges" aria-hidden="true"><path fill="#e0ba83" d="M14 3h2v16h-2z"/><path fill="#fff4ce" d="M12 6v11H4v-2h2v-2h2v-2h2V8h1V6zm5-1v12h9v-2h-2v-3h-2V9h-2V7h-2V5z"/><path fill="#fa7754" d="M16 2h7v3h-7zM2 18h28v2H2z"/><path fill="#c7906e" d="M5 20h22v2H5z"/><path fill="#8ad5d9" d="M2 23h11v1H2zm14 0h14v1H16zm-8 2h12v1H8z"/></svg>Ship Jam</button></div>
+<div class="stepper"><button type="button" aria-label="上一件作品">←</button><span class="hint">切换作品</span><button type="button" aria-label="下一件作品">→</button></div></div>
 </main>
-<footer class="wrap" id="about">
-<div class="heading"><h2>关于我</h2><span>YAN　 /　 SYSTEMS DESIGN</span></div>
-<p>我是 YAN，华南理工大学软件工程专业 2027 届本科生，做游戏系统和关卡设计。最早给 Minecraft 做地图，后来做战斗原型、数值模型和解谜关卡工具。我喜欢看玩家在哪一步停下来，再回到规则里找原因。</p>
-<div class="links"><a href="projects/resume.html">查看简历 →</a><a href="projects/experience.html">个人经历 →</a><a href="projects/index.html">作品目录 →</a></div>
-<div class="end"><span>2026.12　 /　 游戏策划作品集</span><a href="credits.html">制作与素材来源</a><a href="#top">回到顶部 ↑</a></div>
-</footer>
-<dialog aria-label="作品预览"><button id="close" aria-label="关闭预览">×</button><div id="media"></div></dialog>
-</body>
-</html>
+<dialog id="reader" aria-labelledby="subject"><div class="reader-head"><strong id="subject"></strong><a id="deep">项目全貌 ↗</a><button aria-label="关闭拆解" data-close>×</button></div>
+<div class="spread"><div class="shot"><img id="illustration" alt=""></div>
+<div class="note" aria-live="polite"><small></small><h2></h2><p></p><div class="choices"></div><div class="turn"><button aria-label="上一步">←</button><span></span><button aria-label="下一步">→</button></div></div></div></dialog>
+<dialog id="player" aria-label="作品体验"><div class="reader-head"><strong></strong><span class="tip"></span><a target="_blank" rel="noopener">新窗口打开 ↗</a><button data-close aria-label="退出体验">×</button></div><div id="media"></div></dialog>
+</body></html>
