@@ -140,3 +140,7 @@ footer p{margin:32px 0 50px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+.heading>a{font-size:14px;color:#ffac8d}
+@media(max-width:460px){.menu{gap:clamp(8px,3vw,14px)}.heading>a{font-size:13px}}
+@media(max-width:365px){.brand img{display:none}.menu{font-size:12px}}

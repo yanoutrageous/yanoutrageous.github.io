@@ -16,7 +16,7 @@
 <header id="top">
 <nav class="wrap">
 <a class="brand" href="#top"><img src="art/mark.svg" alt="" width="32" height="32"><b>YAN</b><span>游戏系统策划</span></a>
-<div class="menu"><a href="#notes">项目手记</a><a href="#archive">策划案</a><a href="#about">关于我</a></div>
+<div class="menu"><a href="projects/index.html">作品目录</a><a href="projects/experience.html">个人经历</a><a href="projects/plans.html">策划案</a><a href="projects/resume.html">简历</a></div>
 </nav>
 <h1 class="sr">YAN 的游戏系统策划作品集</h1>
 <div class="feature" id="showcase" aria-label="精选作品">
@@ -56,7 +56,7 @@
 </header>
 <main>
 <section id="notes" class="wrap">
-<div class="heading"><h2>项目手记</h2><span>SELECTED WORK　 /　 2026</span></div>
+<div class="heading"><h2>项目手记</h2><a href="projects/index.html">浏览作品目录 →</a></div>
 <article id="ferry">
 <div class="story">
 <div class="tag">01　 /　 解谜机制 · 关卡编排</div>
@@ -64,7 +64,7 @@
 <h4>过桥以前，先想好谁走在最后。</h4>
 <p>我把换世界和队伍掉头放在了同一个按键上。切界后，破庙回到旧时，水面浮出一截桥，队尾也变成了队首。玩家得提前把最后一个人送到能迈出下一步的位置。</p>
 <p>在第一章，我先让玩家用整支队伍连通两簇彼岸花。等他们习惯回头看走过的路，再让那条路决定下一次从哪里出发。</p>
-<div class="links"><a href="play/ferry.html">在线试玩 <em>↗</em></a><a href="reels/ferry.mp4" data-film="ferry">实机演示 · 2′20″</a></div>
+<div class="links"><a href="play/ferry.html">在线试玩 <em>↗</em></a><a href="reels/ferry.mp4" data-film="ferry">实机演示 · 2′20″</a><a href="projects/ferry.html">关卡思路 →</a></div>
 <small>v1.3　 /　 约 42 MiB　 /　 方向键移动 · 空格切界 · Z 回退</small>
 </div>
 <div class="visual" data-gallery="ferry"><button class="zoom"><img src="art/ferry-7.jpg" alt="切界后，原来的队尾走到前面" loading="lazy"></button></div>
@@ -77,7 +77,7 @@
 <p>周围八间房里有一间雷房。左下角已经插了黄旗，眼前的右门和下门就都能走。到了下一间，玩家要拿手里的物资，衡量再搜一次的风险。</p>
 <p>从 48 小时双人原型到团队协作的体素版，我负责核心玩法、风险与收益模型、探索和撤离规则。新版把首次出勤放进 3 × 2 的小地图里，玩家读一次雷数、带回一件物资，就走完了一次撤离。</p>
 <details><summary>怎么调地图难度？</summary><p>早期模型里，我按每张地图 2,000 个随机种子，记录第一次找到出口前探索了多少间房。同尺寸的地图，仅改变隐藏出口的数量，就能拉开玩家获得撤离机会的时间。之后我把出口数和地图尺寸拆开调。</p></details>
-<div class="links"><a href="reels/ashtail.mp4" data-film="ashtail">看实机 · 20 秒 <em>▷</em></a><a href="files/ashtail.xlsx" download>数值模型 ↓</a><a href="files/ashtail.pdf">原型策划案 ↗</a></div>
+<div class="links"><a href="reels/ashtail.mp4" data-film="ashtail">看实机 · 20 秒 <em>▷</em></a><a href="files/ashtail.xlsx" download>数值模型 ↓</a><a href="files/ashtail.pdf">原型策划案 ↗</a><a href="projects/graytail.html">三版迭代 →</a></div>
 <small>Godot　 /　 Windows 实机 · 触屏布局预览</small>
 </div>
 <div class="visual" data-gallery="ashtail"><button class="zoom"><img src="art/pcboot.jpg" alt="灰尾回收 M3.15 的矿井入口和首次出勤委托" loading="lazy"></button></div>
@@ -91,7 +91,7 @@
 <p>后来我给工作台加了残盘模式。清掉可以直接离场的船，再逐个检查剩下的选择。批量生成时，先搭出需要腾挪的残盘，再补开局，最后用不同操作策略复测。</p>
 <details><summary>求解器为什么还要模拟玩家？</summary><p>最短解能确认有路可走，却看不出玩家有多容易错过这条路。我把优先直出和随机有效操作放在一起比较。遇到两种走法结果差得远的棋盘，就回到残盘，逐步检查是哪次碰停堵住了后续航道。</p></details>
 <div class="try"><b>第 1 关 · 错船</b>切到「试玩」，开启「默认进残盘」。点 3 号船，检查可解性。撤销后改点 1 号船，再检查一次。</div>
-<div class="links"><a href="play/harbor.html">打开关卡工作台 <em>↗</em></a></div>
+<div class="links"><a href="play/harbor.html">打开关卡工作台 <em>↗</em></a><a href="projects/ship-jam.html">实习与工具 →</a></div>
 <small>5 个自制关卡　 /　 编辑 · 试玩 · 求解 · 难度分析</small>
 </div>
 <div class="visual"><a href="play/harbor.html" class="boardshot"><img src="art/harbor.png" alt="Ship Jam 工作台自制演示棋盘，点击开始操作" loading="lazy"><span>↗</span></a></div>
@@ -99,21 +99,21 @@
 </section>
 <section class="past" id="archive">
 <div class="wrap">
-<div class="heading"><h2>设计档案</h2><span>PROTOTYPES　 /　 DOCUMENTS</span></div>
+<div class="heading"><h2>设计档案</h2><a href="projects/plans.html">全部策划案 →</a></div>
 <div class="duo">
 <div>
 <a class="cover compass" href="play/compass.html"><img loading="lazy" src="art/space.jpg" alt="奇门罗盘的同轴空间预演"><span>↗</span></a>
 <div class="tag">战斗系统　 /　 网页原型</div>
 <h3>奇门罗盘</h3>
 <p>敌人的目标和出手顺序全部明牌。死门固定在原地，角色随盘转动。要让谁吃下这一击，才能给下一次五行反应留出位置？</p>
-<div class="links"><a href="play/compass.html">战斗试玩 ↗</a><a href="play/space.html">同轴预演 ↗</a><a href="files/compass.pdf">策划案 ↗</a></div>
+<div class="links"><a href="play/compass.html">战斗试玩 ↗</a><a href="play/space.html">同轴预演 ↗</a><a href="files/compass.pdf">策划案 ↗</a><a href="projects/qimen.html">战斗逻辑 →</a></div>
 </div>
 <div>
 <div class="visual" data-gallery="maps"><button class="zoom"><img src="art/map-3.jpg" alt="籽岷实玩多人螺旋跑酷" loading="lazy"></button></div>
 <div class="tag">UGC 地图　 /　 2017 — 2023</div>
 <h3>Minecraft</h3>
 <p>我主导一张收费地图的玩法、路线、谜题与整合，也参与过另一张地图的世界观和测试。看过玩家实录后，我把检查点挪到难点之前，让跑在前面的人解谜开路，给队友追上的时间。</p>
-<div class="links"><a href="files/maps.pdf">地图设计复盘 ↗</a><a id="source" href="https://www.bilibili.com/video/BV164411z7bX/">观看原实录 ↗</a></div>
+<div class="links"><a href="files/maps.pdf">地图设计复盘 ↗</a><a id="source" href="https://www.bilibili.com/video/BV164411z7bX/">观看原实录 ↗</a><a href="projects/minecraft.html">地图经历 →</a></div>
 </div>
 </div>
 <div class="heading docs"><h2>版本与赛事</h2><span>04　 /　 PDF</span></div>
@@ -129,7 +129,8 @@
 </main>
 <footer class="wrap" id="about">
 <div class="heading"><h2>关于我</h2><span>YAN　 /　 SYSTEMS DESIGN</span></div>
-<p>我是 YAN，做游戏系统和关卡设计。最早给 Minecraft 做地图，后来做战斗原型、数值模型和解谜关卡工具。我喜欢看玩家在哪一步停下来，再回到规则里找原因。</p>
+<p>我是 YAN，华南理工大学软件工程专业 2027 届本科生，做游戏系统和关卡设计。最早给 Minecraft 做地图，后来做战斗原型、数值模型和解谜关卡工具。我喜欢看玩家在哪一步停下来，再回到规则里找原因。</p>
+<div class="links"><a href="projects/resume.html">查看简历 →</a><a href="projects/experience.html">个人经历 →</a><a href="projects/index.html">作品目录 →</a></div>
 <div class="end"><span>2026.12　 /　 游戏策划作品集</span><a href="credits.html">制作与素材来源</a><a href="#top">回到顶部 ↑</a></div>
 </footer>
 <dialog aria-label="作品预览"><button id="close" aria-label="关闭预览">×</button><div id="media"></div></dialog>
