@@ -214,6 +214,8 @@ summary::-webkit-details-marker{display:none}
 .study .clip img,.study .clip video{position:absolute;inset:0 0 auto;height:auto;aspect-ratio:16/9;object-fit:cover;background:#071117}
 .study .clip video{object-fit:contain}
 .study .clip .action-take.ready{transition-duration:.12s}
+.study:has(.action-take.buffering) .clip-cue i{animation:buffer .65s .35s ease-in-out infinite alternate}
+@keyframes buffer{to{opacity:.25}}
 .study:has(.clip.playing) .takes [aria-pressed=true]:before{transform:scaleX(0)}
 .study .clip .clip-cue{position:static;padding:0 1px 0 10px;opacity:1;min-height:44px;background:none;color:var(--soft);border:0;gap:8px}
 .study .clip .clip-cue i{width:9px;height:10px;background:var(--accent)}

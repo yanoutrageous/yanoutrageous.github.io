@@ -79,9 +79,8 @@
     }
   });
 
-  // The full reel stays dormant until play. An action can return to its still at any time.
+  // Each chapter starts at frame zero. Keep the full reel as an explicit fallback.
   for (const btn of notebook.querySelectorAll('.clip')) {
-    const first = Number(btn.dataset.in), end = Number(btn.dataset.out);
     const cue = btn.querySelector('.clip-cue span');
     let still = btn.querySelector('img');
     const original = {alt:still.alt, label:cue.textContent};
@@ -96,30 +95,19 @@
       const v = document.createElement('video');
       v.playsInline = true;
       v.muted = true;
-      // A plain MP4 URL also works in WebKit builds that reject temporal fragments.
-      v.addEventListener('loadedmetadata', () => { v.currentTime = first; }, {once:true});
-      v.src = btn.dataset.reel;
-      let timer;
-      function stopAtCut() {
-        if (v.paused) return;
-        if (v.currentTime >= end - .025) v.pause();
-        else timer = requestAnimationFrame(stopAtCut);
-      }
-      v.addEventListener('timeupdate', () => {
-        if (v.currentTime >= end && !v.paused) v.pause();
-      });
+      v.src = btn.dataset.clip;
       v.addEventListener('playing', () => {
         if (v.paused) return;
         btn.classList.add('watching');
         state('暂停', true);
-        cancelAnimationFrame(timer);
-        stopAtCut();
       });
+      v.addEventListener('waiting', () => { if (!v.paused) state('载入中…'); });
       v.addEventListener('pause', () => {
         if (!v.paused || v.error) return;
-        if (btn.classList.contains('watching')) state(v.currentTime >= end - .15 ? '重播' : '继续');
+        if (btn.classList.contains('watching')) state(v.ended ? '重播' : '继续');
         else state(original.label);
       });
+      v.addEventListener('ended', () => state('重播'));
       v.addEventListener('error', () => {
         btn.classList.remove('watching');
         state('打开完整实机');
@@ -136,7 +124,7 @@
         return;
       }
       if (!video.paused) { video.pause(); return; }
-      if (video.readyState && (video.currentTime < first || video.currentTime >= end - .15)) video.currentTime = first;
+      if (video.ended) video.currentTime = 0;
       state('载入中…');
       video.play().catch(error => {
         if (error.name !== 'AbortError') state(video.error ? '打开完整实机' : '重新播放');
@@ -151,6 +139,7 @@
     const back = controls.querySelector('[data-back]');
     function stop() {
       video?.pause();
+      if (video?.readyState) video.currentTime = 0;
       btn.classList.remove('watching');
       const cut = btn.querySelector('.action-take');
       cut?.pause();
@@ -211,15 +200,18 @@
       take.onplaying = () => {
         if (take.paused) return;
         clearTimeout(limit);
+        take.classList.remove('buffering');
         take.classList.add('ready');
       };
       take.onpause = take.onended = take.onerror = finish;
       // A blocked or stalled short clip falls back to the actual last frame.
-      limit = setTimeout(finish, 3000);
-      take.onwaiting = () => {
+      const onBuffer = () => {
         clearTimeout(limit);
-        limit = setTimeout(finish, 3000);
+        take.classList.add('buffering');
+        limit = setTimeout(finish, 5400);
       };
+      take.onwaiting = onBuffer;
+      onBuffer();
       btn.append(take);
       take.play().catch(finish);
     });
