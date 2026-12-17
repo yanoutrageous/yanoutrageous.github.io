@@ -114,3 +114,8 @@ swipe(one('main'),dir=>select(current+dir));
 swipe(one('.spread'),dir=>{if(current!==2)explain(page+dir)});
 one('.hint').textContent=matchMedia('(pointer:coarse)').matches?'左右滑动切换作品':'切换作品';
 route();
+
+if (new URLSearchParams(location.search).get('note') === '1') {
+  one('[data-note]',scenes[current]).click();
+  history.replaceState(null, '', location.pathname + location.hash);
+}

@@ -144,3 +144,7 @@ summary time{display:block;margin-bottom:4px}
 .cv h3{font-size:15px;margin:10px 0 3px}
 .cv time{font-size:13px}
 }
+
+.cv .ey{color:#954021}
+.cv a.online{color:#a83c1f;font-weight:600;white-space:nowrap}
+@media print{.cv .online{display:none}}

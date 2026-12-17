@@ -1,0 +1,110 @@
+*{box-sizing:border-box}
+:root{--ink:#1b2127;--text:#454849;--red:#ac3c26;--line:#d7d2c9;--serif:"Noto Serif SC","Songti SC",STSong,SimSun,serif;--side:clamp(330px,33vw,700px)}
+body{margin:0;background:#faf8f2;color:var(--ink);font:16px/1.8 "PingFang SC","Microsoft YaHei",sans-serif}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+a:hover,nav [aria-current]{color:var(--red)}
+a:focus-visible,button:focus-visible{outline:3px solid #ed8042;outline-offset:4px}
+.skip:not(:focus){position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.skip:focus{position:fixed;top:0;left:0;background:white;z-index:5}
+h1,h2,h3,p,dl,dd{margin:0}
+.identity{position:fixed;inset:0 auto 0 0;width:var(--side);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(44px,10vh,130px) 3.8vw 5vh;color:#fff1d7;background:linear-gradient(#0c1224 0%,#101325d9 21%,#10132577 40%,transparent 66%,#0a0f20db 100%),url(art/title-river-art.png) 69% 60%/cover #151726}
+h1{display:flex;align-items:flex-start;gap:14px;font:900 clamp(78px,7.7vw,164px)/.95 Arial,sans-serif;letter-spacing:-.075em;margin-left:-.055em}
+h1 img{width:.32em;margin-top:.06em}
+.job{font:650 clamp(23px,2vw,38px)/1.5 var(--serif);letter-spacing:.15em;margin:17px 0 26px}
+.school{font-size:clamp(14px,1.08vw,21px);line-height:2.05;color:#f9e7ce;text-shadow:0 1px 8px #090910}
+.footnote a{display:inline-flex;align-items:center;gap:26px;padding:6px 0;border-bottom:1px solid #ffdeba80;letter-spacing:.08em;font-size:15px}
+.footnote a:hover,.footnote span{color:#ffb58c}
+main{margin-left:var(--side);padding:0 clamp(42px,5vw,125px);max-width:1160px}
+nav,footer,.meta,h2,.tray,.board,.bar{display:flex;align-items:center}
+nav{gap:clamp(18px,2.8vw,64px);font-size:15px;height:82px;letter-spacing:.035em}
+nav a[aria-current]{font-weight:bold;position:relative}
+nav a[aria-current]:before{content:"";height:3px;width:1.4em;background:currentColor;position:absolute;bottom:-5px}
+.pdf{margin-left:auto;font-weight:bold}
+.pdf span{margin-left:4px;color:var(--red);font:22px Arial}
+section{margin-top:34px}
+section+section{margin-top:54px}
+h2,.meta,footer{justify-content:space-between}
+h2{font:700 clamp(25px,2vw,34px)/1.4 var(--serif);letter-spacing:.04em;border-bottom:1.5px solid var(--ink);padding-bottom:13px;margin-bottom:23px}
+h2 a{font:400 14px "Microsoft YaHei",sans-serif;letter-spacing:0;color:#545352}
+.meta{gap:12px;align-items:baseline}
+h3{font-size:21px;line-height:1.45}
+time{font:14px Consolas,monospace;color:#625d56;white-space:nowrap}
+article p,#skills p,dd{margin-top:9px;color:var(--text);line-height:1.85}
+strong{color:var(--red);font-weight:600}
+b{color:var(--ink)}
+.role{font-size:14px;color:#775040;margin-top:3px;font-weight:600}
+.tray{gap:10px 24px;margin-top:15px;flex-wrap:wrap;font-size:14px}
+.tray a,dd a{color:var(--red);font-weight:550}
+.tray a:hover,dd a:hover{text-decoration:underline;text-underline-offset:4px}
+.tray .board{gap:10px;background:#182637;color:#fff1dd;font-size:14px;padding-right:15px;overflow:hidden;border-radius:4px}
+.board img{width:48px;aspect-ratio:1;object-fit:cover}
+.tray .board:hover{background:#243f57;text-decoration:none}
+article+article{margin-top:33px;padding-top:32px;border-top:1px solid var(--line)}
+.project{display:grid;grid-template-columns:34% 1fr;align-items:start;gap:clamp(22px,2vw,38px)}
+.preview{position:relative;display:block;background:#0f1420;overflow:hidden;border-radius:4px;isolation:isolate}
+.preview img{width:100%;aspect-ratio:1.55;object-fit:cover;transition:transform .4s}
+.preview:hover img{transform:scale(1.04)}
+.preview:after{content:"";position:absolute;inset:42% 0 0;background:linear-gradient(transparent,#04060be6);z-index:1}
+.preview span{color:white;position:absolute;inset:auto 0 12px 16px;display:flex;align-items:center;gap:9px;font-size:14px;z-index:2}
+.preview span:before{content:"";border:6px solid transparent;border-left:9px solid #ffdeaf;border-right:0}
+dt{font-weight:bold;font-size:17px}
+dd{margin-top:4px}
+dd+dt{margin-top:24px}
+footer{margin-top:64px;padding:24px 0 38px;border-top:1px solid var(--line);font-size:14px;color:#615d57}
+body:has(dialog[open]){overflow:hidden}
+dialog{margin:0;background:#0b0e14;color:#fff2d8;width:100%;height:100dvh;max-width:none;max-height:none;border:0;padding:0}
+dialog[open]{display:flex;flex-direction:column}
+.bar{gap:24px;padding:10px 3%;font-size:14px}
+.bar strong{color:inherit}
+.bar span{color:#b6bbc3}
+.bar a{margin-left:auto;color:#ffcf9e}
+.bar button{color:inherit;border:1px solid #fff3;border-radius:50%;background:transparent;cursor:pointer;width:38px;height:38px;font:24px Arial}
+#media{flex:1;min-height:0;position:relative}
+iframe,video{width:100%;height:100%;position:absolute;border:0;inset:0}
+@media(min-width:1900px){body{font-size:18px}}
+@media(min-width:881px) and (max-width:1130px){
+main{padding:0 3.6vw}.identity{padding-inline:32px}
+.project{grid-template-columns:30% 1fr;gap:18px}
+.project .meta{display:block}time{font-size:13px}
+.preview img{aspect-ratio:1.1}
+}
+@media(max-width:880px){
+.identity{position:relative;width:auto;padding:48px 6%;min-height:288px;background-image:linear-gradient(90deg,#0b1126f7,#0c1022a8 46%,#0c102211),url(art/title-river-art.png);background-position:66% 59%}
+.job{font-size:22px;margin:12px 0}
+.school{line-height:1.8}
+.footnote{position:absolute;bottom:30px;right:6%;text-shadow:0 1px 8px black}
+main{margin:0;padding:0 6%}
+.bar span{display:none}
+}
+@media(max-width:600px){
+.identity{padding:36px 5.6% 22px;min-height:0;background-image:linear-gradient(90deg,#0d1125df,transparent 98%),linear-gradient(0deg,#0c0d1dcc,transparent 58%),url(art/title-river-art.png);background-position:67% 60%}
+h1{font-size:62px;gap:10px}
+.job{font-size:21px;margin:8px 0 12px}
+.school{font-size:13px}
+.footnote{position:static;margin-top:12px;align-self:flex-start}
+.footnote a{font-size:13px;gap:8px;padding:0}
+main{padding:0 5.6%}
+nav{font-size:13px;gap:5vw;height:64px;letter-spacing:0}
+.pdf span{margin-left:0;font-size:16px}
+section{margin-top:18px}section+section{margin-top:38px}
+h2{font-size:23px;padding-bottom:10px;margin-bottom:18px}
+h3{font-size:19px}time{font-size:12px}
+h2 a,.role,.tray,.bar{font-size:13px}
+article p,#skills p,dd{font-size:15px}
+.tray{gap:10px 17px}.tray .board{font-size:13px;padding-right:10px}.board img{width:40px}
+.project{display:flex;flex-direction:column;gap:15px;align-items:stretch}
+.preview img{aspect-ratio:16/9}
+article+article{margin-top:25px;padding-top:24px}
+footer{font-size:12px;margin-top:44px}
+.bar{gap:10px}.bar a,.bar button{flex:none}
+}
+@media(max-width:364px){.tray{gap:10px}.tray .board{gap:5px}.meta{gap:5px}.bar strong{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.preview img{transition:none}}
+@media print{
+.identity{position:static;width:auto;padding:0;background:none;color:black}
+.bio{display:flex;align-items:center;gap:22px}h1{font-size:42px}.school{color:black;text-shadow:none}
+main{margin:0;padding:0}nav,footer,.footnote,.tray,h2 a,h1 img{display:none}
+section,section+section{margin-top:18px}
+article,dt{break-inside:avoid}dt{break-after:avoid}
+}
