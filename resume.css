@@ -11,18 +11,25 @@ a:focus-visible,button:focus-visible{outline:3px solid #ff8556;outline-offset:5p
 img{display:block;max-width:100%}
 button{cursor:pointer}
 .skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.bio,.identity,h1,nav,.caption,.heading,.links,.title,.watch,.moves,footer,.bar{display:flex;align-items:center}
+.bio,.identity,nav,.caption,.heading,.links,.title,.watch,.moves,footer,.bar{display:flex;align-items:center}
 .bio,footer,.caption,.heading,.title{justify-content:space-between}
-.bio{padding:28px 0 26px;border-bottom:1px solid var(--ink)}
-h1{font:1000 43px/.98 Arial,sans-serif;letter-spacing:-2.8px;gap:10px}
-h1 img{width:39px}
-.identity>div{margin-left:23px;padding-left:23px;border-left:1px solid var(--line);line-height:1.32}
-.identity b{font-size:16px;letter-spacing:.04em}
-.identity p{font-size:13px;margin-top:5px}
+.bio{padding:22px 0}
+.identity{font:1000 34px/1 Arial,sans-serif;letter-spacing:-2px;gap:9px}
+.identity img{width:31px}
+nav [aria-current]{color:var(--red);font-weight:700}
+.portrait{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:clamp(24px,2.7vw,52px) 4%;background:linear-gradient(90deg,#0e1121 0%,#0b1022e8 20%,#11152780 46%,transparent 74%),linear-gradient(0deg,#070a176b,transparent 50%),url(art/title-river-art.png) 58% 57%/cover;color:#fff2d8}
+.portrait h1{font:800 clamp(38px,3.6vw,65px)/1.28 var(--serif);margin:0 0 12px;letter-spacing:.035em}
+.portrait h1 span{font:550 clamp(17px,1.4vw,24px) "Microsoft YaHei",sans-serif;letter-spacing:.1em;color:#ffca94;display:inline-block;margin-left:22px}
+.portrait p{color:#f3ece0;font-size:clamp(14px,1.12vw,18px);text-shadow:0 1px 4px #12131e}
+.portrait address{display:flex;gap:22px;flex-wrap:wrap;margin-top:17px;font:15px/1.55 Arial,sans-serif;color:#ffdbb4}
+.portrait address a{border-bottom:1px solid #ffd49c70}
+.portrait a:hover{color:#fff}
+.tour{font-size:14px;background:#111528ba;padding:8px 15px;white-space:nowrap}
+.tour span{color:#ffc18a;margin-left:6px}
 nav{gap:clamp(24px,3vw,54px);font-size:15px}
 .cv{font-weight:bold}.cv span{color:var(--red)}
 .spread,.ferry,.pair,.about{display:grid;gap:var(--gap)}
-.spread{grid-template-columns:1.5fr 1fr;align-items:start;padding:clamp(32px,3.2vw,54px) 0 var(--gap)}
+.spread{grid-template-columns:1.5fr 1fr;align-items:start;padding:clamp(30px,2.8vw,50px) 0 var(--gap)}
 .movie,.town,.minor{display:block;position:relative;isolation:isolate;overflow:hidden;background:#14151a;color:white}
 .movie:hover,.town:hover,.minor:hover{color:white}
 .movie>img,.river,.minor>img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
@@ -79,6 +86,7 @@ strong{color:var(--red)}
 .minor .watch{left:5%}
 .pair h3,.about h3{font-size:23px;margin:22px 0 10px}
 .about{grid-template-columns:1fr 1.65fr}
+.about h2{margin-bottom:15px}
 .about dl{display:grid;grid-template-columns:auto 1fr;gap:18px 30px;font-size:15px}
 .about dt{font-weight:600}
 footer{font-size:14px;color:#525758;padding:25px 0 35px}
@@ -105,8 +113,7 @@ iframe,video{width:100%;height:100%;position:absolute;border:0;inset:0}
 body{font-size:15px}
 .wrap{width:90%}
 .spread,.ferry{grid-template-columns:1fr;gap:38px}
-.identity>div{margin-left:15px;padding-left:15px}
-h1{font-size:33px;gap:4px}h1 img{width:32px}
+.identity{font-size:30px;gap:5px}.identity img{width:28px}
 nav{gap:19px;font-size:14px}
 .town,.movie{aspect-ratio:2}
 .job{padding-top:28px;border-top:1px solid var(--line)}
@@ -118,9 +125,15 @@ nav{gap:19px;font-size:14px}
 .bar span{display:none}
 }
 @media(max-width:740px){
-.bio{display:block;padding:22px 0 15px}
-nav{margin-top:22px;justify-content:space-between;gap:8px}
-.identity b{font-size:14px}.identity p{font-size:12px}
+.bio{padding:16px 0}
+.identity{font-size:24px;gap:4px}.identity img{width:22px}
+.portrait{margin:0 -5.56%;padding:30px 5% 26px;display:block;background-position:64% 60%;background-image:linear-gradient(90deg,#0b1022ef,#0b102297 59%,#070a1722),linear-gradient(0deg,#080a18b8,transparent),url(art/title-river-art.png)}
+.portrait h1{font-size:36px}.portrait h1 span{margin-left:15px;font-size:16px}
+.portrait address{font-size:14px;gap:8px 18px;margin-top:14px}
+.tour{display:inline-block;margin-top:17px;background:none;padding:0;color:#ffdfb6}
+
+nav{justify-content:space-between;gap:clamp(10px,3vw,20px)}
+.cv span{display:none}
 .spread{padding-top:22px;gap:26px}
 .pair{grid-template-columns:1fr}
 .movie,.town,.minor{aspect-ratio:1.63}
@@ -146,13 +159,13 @@ time{font-size:12px}
 .heading h2,.about h2{font-size:24px}
 .heading{margin-bottom:20px}
 .pair h3,.about h3{font-size:19px;margin-top:17px}
+.about h2{margin-bottom:15px}
 .about dl{font-size:14px;gap:14px 15px}
 footer{font-size:12px}
 .bar{gap:10px;font-size:13px}.bar a,.bar button{flex:none}
 }
-@media(max-width:375px){
-.identity>div{padding-left:10px;margin-left:10px}
-.identity p{font-size:11px}
+@media(max-width:406px){
+.identity img{display:none}.identity{font-size:21px}nav{gap:8px}
 .puzzle{padding:10px;grid-template-columns:41% 1fr;gap:4%}
 .job .links{gap:10px}.action{padding:9px}
 nav{font-size:13px}.bar strong{font-size:12px}

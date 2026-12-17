@@ -128,3 +128,6 @@ h2{margin:10px 0 18px;font-size:40px}
 .rail svg{width:28px}
 .reader-head{padding:6px 12px}
 }
+
+@media(max-width:415px){.menu{gap:9px;font-size:12px}.brand{font-size:20px}.brand img{width:19px}}
+@media(max-width:354px){.brand img{display:none}.menu{gap:7px}}

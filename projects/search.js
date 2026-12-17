@@ -39,7 +39,7 @@ function preview(row) {
   still.classList.toggle('doc', /^(bp-flow|event-sop|identity-v)/.test(cover));
   if (cover) still.querySelector('img').src = '../art/' + cover;
   poster.href = link.href;
-  poster.querySelector('h2').textContent = link.textContent;
+  poster.querySelector('h2').textContent = link.querySelector('b')?.textContent || link.textContent;
   poster.querySelector('small').textContent = role;
   poster.querySelector('p').textContent = summary;
 }

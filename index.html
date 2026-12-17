@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f9f7f1">
-<title>YAN · 游戏系统策划｜作品与实习</title>
+<title>舒俊彦 · 游戏系统策划｜个人主页</title>
 <meta name="description" content="华南理工大学软件工程 2027 届。灰尾回收、行舟智娱关卡策划实习、引渡和奇门罗盘。">
 <link rel="icon" href="art/mark.svg">
 <link rel="stylesheet" href="resume.css">
@@ -14,18 +14,25 @@
 <body>
 <a class="skip" href="#main">跳到作品</a>
 <header class="bio wrap" id="top">
-  <div class="identity">
-    <h1><img src="art/mark.svg" alt="">YAN</h1>
-    <div><b>游戏系统策划</b><p>华南理工大学 · 软件工程本科 · 2027 届</p></div>
-  </div>
+  <a class="identity" href="index.html" aria-label="YAN 主页"><img src="art/mark.svg" alt="">YAN</a>
   <nav aria-label="站点导航">
+    <a href="index.html" aria-current="page">主页</a>
     <a href="projects/index.html">作品目录</a>
+    <a href="projects/experience.html">个人经历</a>
     <a href="projects/plans.html">策划案</a>
-    <a href="#about-me">关于我</a>
-    <a class="cv" href="projects/resume.html">个人简历 <span>↗</span></a>
+    <a class="cv" href="projects/resume.html">简历 <span>↗</span></a>
   </nav>
 </header>
 <main id="main" class="wrap">
+  <section class="portrait" aria-labelledby="me">
+    <div>
+      <h1 id="me">舒俊彦<span>游戏系统策划</span></h1>
+      <p>华南理工大学 · 软件工程本科 · 2027 届</p>
+      <p>数字媒体选修方向　/　现居广州</p>
+      <address><a href="mailto:3368283631@qq.com">3368283631@qq.com</a><a href="tel:15200668318">15200668318</a></address>
+    </div>
+    <a class="tour" href="showcase.html">进入作品体验 <span>↗</span></a>
+  </section>
   <div class="spread">
     <article class="lead" id="graytail">
       <a class="movie" href="reels/ashtail.mp4" data-open="灰尾回收 · M3.15" data-tip="体素版 Windows 实机 · 20 秒" aria-label="播放灰尾回收 M3.15 实机视频">
@@ -36,7 +43,7 @@
         </div>
       </a>
       <div class="caption"><b>系统与数值设计 · 实训队长兼主策</b><time>2026.05 — 12</time></div>
-      <p>玩家搜到第几间房，才有机会撤离？我为每张地图模拟 2,000 个随机种子，记录第一次发现出口前探索的房间数，分开调整地图大小和出口数量。</p>
+      <p>玩家搜到第几间房，才有机会撤离？我为每张地图模拟 <strong>2,000 个随机种子</strong>，记录第一次发现出口前探索的房间数，分开调整地图大小和出口数量。</p>
       <p class="result">网易游戏 × 华南理工大学六周实训　<strong>个人综合成绩第 1 名</strong></p>
       <div class="links"><a href="projects/graytail.html">从 48 小时原型到体素版 →</a><a href="files/ashtail.xlsx" download>数值模型 ↓</a></div>
     </article>
@@ -44,7 +51,7 @@
       <div class="caption"><b>实习经历</b><time>2026.09 起</time></div>
       <h2>行舟智娱</h2>
       <h3>游戏策划管培生 · Word Jam / Ship Jam</h3>
-      <p>参与关卡重构与新玩法设计，结合试玩、QA 和灰度反馈调整难度。为找出哪一步会把局面堵死，我搭建了集编辑、试玩和求解于一体的 HTML 工作台。</p>
+      <p>参与关卡重构与新玩法设计，结合试玩、QA 和灰度反馈调整难度。为找出哪一步会把局面堵死，我搭建了集<strong>编辑、试玩和求解</strong>于一体的 HTML 工作台。</p>
       <div class="puzzle">
         <img src="art/choice.png" alt="自制残局，1 号船朝上，3 号船朝左" id="board">
         <div>
@@ -75,7 +82,7 @@
     <div class="intro">
       <div class="caption"><b>队长兼主策 · 21 天团队创作</b><time>2026.12</time></div>
       <h3>桥接上了，<br>领队也换了。</h3>
-      <p>我把切换世界和队伍掉头放在同一个按键上。按下空格，断桥复原，原来的队尾成了领队。想从桥头迈出下一步，就要提前把最后一个人送到那里。</p>
+      <p>我把<strong>切换世界和队伍掉头</strong>放在同一个按键上。按下空格，断桥复原，原来的队尾成了领队。想从桥头迈出下一步，就要提前把最后一个人送到那里。</p>
       <div class="links"><a href="showcase.html?note=1#ferry">关卡拆解 →</a><a href="reels/ferry.mp4" data-open="引渡 · 彼岸旧梦" data-tip="实机演示 · 2 分 20 秒">实机 2:20</a></div>
     </div>
   </article>
@@ -85,32 +92,32 @@
       <article>
         <a class="minor" href="play/compass.html" data-open="奇门罗盘" data-tip="选择阵容，预演敌人行动"><img src="art/space.jpg" alt="奇门罗盘同轴空间预演" loading="lazy"><span class="watch"><i></i>战斗试玩</span></a>
         <h3><a href="projects/qimen.html">奇门罗盘</a></h3>
-        <p>设计五槽轮转与固定门位。玩家预先看到敌方目标和行动顺序，转动罗盘，决定谁来承伤、谁来触发下一次五行反应。</p>
+        <p>设计<strong>五槽轮转与固定门位</strong>。玩家预先看到敌方目标和行动顺序，转动罗盘，决定谁来承伤、谁来触发下一次五行反应。</p>
         <div class="links"><a href="files/compass.pdf">战斗策划案 ↗</a><a href="play/space.html" data-open="奇门罗盘 · 同轴预演">同轴预演</a></div>
       </article>
       <article>
         <a class="minor" href="projects/minecraft.html"><img src="art/map-3.jpg" alt="籽岷实录中的多人新春螺旋跑酷" loading="lazy"><span class="watch">四段实录 ↗</span></a>
         <h3><a href="projects/minecraft.html">Minecraft · 新春螺旋跑酷</a></h3>
-        <p>主导收费地图的玩法、谜题、路线与整合。我把检查点移到难点前，让领先者解谜开路，给落后的玩家留出追赶时间。</p>
+        <p>主导收费地图的玩法、谜题、路线与整合。我把<strong>检查点移到难点前</strong>，让领先者解谜开路，给落后的玩家留出追赶时间。</p>
         <div class="links"><a href="projects/minecraft.html">地图复盘 →</a><a href="projects/visage.html">参与制作《面容》</a></div>
       </article>
     </div>
   </section>
 
   <section id="about-me" class="about">
-    <div><h2>关于我</h2><h3>YAN · 游戏系统策划</h3>
-      <p>华南理工大学软件工程本科，2027 届。选修数字媒体方向，做过战斗、探索撤离和休闲解谜。</p>
+    <div><h2>更多经历</h2>
+      <p>从 Minecraft 地图到商业解谜关卡，我喜欢看玩家在哪一步停下来，再用可玩的原型验证规则。</p>
       <div class="links"><a class="pdf action" href="files/resume.pdf" download="YAN-游戏系统策划.pdf">下载简历 PDF ↓</a><a href="projects/experience.html">完整经历 →</a></div>
     </div>
     <dl>
-      <dt>校园赛事</dt><dd>曾任校第五人格社社长兼校队教练，组织多届校赛，带队获得 IUL 比赛亚军。<a href="projects/campus.html">赛事方案 ↗</a></dd>
+      <dt>校园赛事</dt><dd>曾任第五人格社社长，组织多届<a href="projects/campus.html">华工第五人格❀工的呼唤（COF） ↗</a>。担任校队教练，带队获得 <strong>IUL 比赛亚军</strong>。</dd>
       <dt>竞赛获奖</dt><dd>第九届全国高校智能交通创新与创业大赛本科生组全国一等奖<br>2024 全国大学生数学建模竞赛广东省分赛一等奖</dd>
       <dt>常用工具</dt><dd>Godot / GDScript、UE5 蓝图、Lua、HTML、Excel、Python。用 AI 辅助原型开发、批量生成和测试验收。</dd>
       <dt>游戏经历</dt><dd>《第五人格》约 5,000 小时，雕刻家定榜第 9。Minecraft 约 2,000 小时。<a href="projects/experience.html#games">更多游戏 ↗</a></dd>
     </dl>
   </section>
 </main>
-<footer class="wrap"><a href="showcase.html">沉浸式作品体验 ↗</a><a href="credits.html">制作与素材来源</a><a href="#top">回到顶部 ↑</a></footer>
+<footer class="wrap"><a href="projects/experience.html">个人经历 →</a><a href="credits.html">制作与素材来源</a><a href="#top">回到顶部 ↑</a></footer>
 <dialog aria-label="作品体验">
   <div class="bar"><strong></strong><span></span><a target="_blank" rel="noopener">新窗口打开 ↗</a><button type="button" aria-label="退出体验">×</button></div>
   <div id="media"></div>
